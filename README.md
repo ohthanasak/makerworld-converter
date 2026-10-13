@@ -83,7 +83,7 @@ design/          source artwork for the logo and icon
 
 Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That folder is not in the repository, because the models belong to their creators; those tests are skipped without it.
 
-`HANDOFF.md` describes the current state and what is left to do.
+`HANDOFF.md` describes the current state and what is left to do. `AGENTS.md` holds the rules for AI coding agents; `CLAUDE.md` points Claude Code at it.
 
 ## Known limits
 
