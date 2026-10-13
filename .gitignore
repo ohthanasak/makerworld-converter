@@ -1,0 +1,10 @@
+node_modules/
+dist/
+out/
+*.log
+
+# Models downloaded from MakerWorld belong to their creators; keep them out of the repository.
+3mf-files/
+
+# Browser automation scratch files
+.playwright-mcp/

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>MakerWorld to Creality</title>
+    <link rel="icon" href="assets/icon32.png" />
+    <style>
+      :root {
+        --page: #f3f6fb;
+        --surface: #ffffff;
+        --ink: #0d1b2a;
+        --muted: #5d6b7e;
+        --line: #dfe5ee;
+        --field: #f7f9fc;
+        --accent: #0b76f6;
+        --accent-soft: rgba(11, 118, 246, 0.14);
+        --brand: linear-gradient(100deg, #0b63f6 0%, #0a9bf5 55%, #17cfc0 100%);
+        --shadow: 0 1px 2px rgba(13, 27, 42, 0.05), 0 10px 30px rgba(13, 27, 42, 0.07);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #0a111e;
+          --surface: #121b2c;
+          --ink: #e8eef7;
+          --muted: #93a1b5;
+          --line: #243146;
+          --field: #0e1726;
+          --accent: #4aa8ff;
+          --accent-soft: rgba(74, 168, 255, 0.2);
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+          --note-bg: #13233f; --note-line: #27457a;
+          --warn-bg: #33290f; --warn-line: #6b5518;
+          --error-bg: #3a1618; --error-line: #7a2b30;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(900px 420px at 12% -10%, rgba(11, 118, 246, 0.16), transparent 70%),
+          radial-gradient(800px 380px at 92% -6%, rgba(23, 207, 192, 0.16), transparent 70%),
+          var(--page);
+      }
+      .page { max-width: 920px; margin: 0 auto; padding: 28px 20px 48px; display: grid; gap: 18px; font-size: 14px; }
+
+      /* The logo is drawn on white, so its card stays white in dark mode too. */
+      .hero { position: relative; background: #fdffff; border-radius: 20px; box-shadow: var(--shadow); padding: 18px 24px; display: flex; justify-content: center; }
+      .hero img { width: 100%; max-width: 640px; height: auto; display: block; }
+      /* Sits on the white logo card, so it keeps light colours in dark mode. */
+      .language { position: absolute; top: 14px; right: 14px; display: flex; align-items: center; gap: 6px; padding-left: 10px; font-size: 12px; font-weight: 600; color: #5d6b7e; background: #f1f5fa; border: 1px solid #dfe5ee; border-radius: 11px; }
+      .language svg { width: 16px; height: 16px; stroke: #0b76f6; flex: none; }
+      .language select { width: auto; height: 32px; padding: 0 28px 0 4px; font-size: 12px; font-weight: 600; color: #0d1b2a; background-color: transparent; border: 0; border-radius: 0 11px 11px 0; }
+      .language:focus-within { border-color: #0b76f6; box-shadow: 0 0 0 4px rgba(11, 118, 246, 0.14); }
+      .language select:focus-visible { box-shadow: none; }
+
+      .welcome { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 18px; color: #fff; background: var(--brand); box-shadow: 0 10px 28px rgba(11, 99, 246, 0.28); }
+      .welcome[hidden] { display: none; }
+      .welcome h2 { margin: 0 0 4px; font-size: 17px; }
+      .welcome p { margin: 0; line-height: 1.55; opacity: 0.95; }
+      .welcome button { flex: none; padding: 9px 18px; border: 0; border-radius: 999px; font-weight: 700; color: #0b63f6; background: #fff; }
+      /* While the welcome is showing, point at the one setting that matters first. */
+      .highlight { box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent); }
+
+      .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+      .page .card { border-radius: 18px; border-color: var(--line); box-shadow: var(--shadow); padding: 20px 22px 22px; }
+      .eyebrow { margin: 0 0 14px; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+      .eyebrow::before { content: ''; width: 22px; height: 4px; border-radius: 4px; background: var(--brand); }
+
+      .field { display: grid; gap: 6px; margin-top: 14px; }
+      .field:first-of-type { margin-top: 0; }
+      .field > span { font-weight: 600; }
+      select {
+        appearance: none;
+        width: 100%;
+        height: 42px;
+        padding: 0 38px 0 12px;
+        font: inherit;
+        color: var(--ink);
+        background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237b8aa0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        cursor: pointer;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      select:hover { border-color: var(--accent); }
+      select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+      .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+      .pair .field { margin-top: 0; }
+      .hint { margin: 6px 0 0; font-size: 12px; }
+
+      .drop {
+        margin-top: 12px;
+        display: grid;
+        justify-items: center;
+        gap: 10px;
+        padding: 34px 20px;
+        text-align: center;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--field);
+        border: 2px dashed var(--line);
+        border-radius: 16px;
+        cursor: pointer;
+        transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      }
+      .drop svg { width: 38px; height: 38px; stroke: var(--accent); }
+      .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+      .drop.over { transform: scale(1.01); }
+
+      #result:empty { display: none; }
+      #result { font-size: 14px; }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 26px;
+        transform: translate(-50%, 16px);
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-weight: 600;
+        color: #fff;
+        background: var(--brand);
+        box-shadow: 0 8px 24px rgba(11, 99, 246, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+      footer { text-align: center; font-size: 12px; color: var(--muted); }
+      @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } .language { position: static; margin-bottom: 8px; } .hero { flex-direction: column; align-items: flex-end; } }
+    </style>
+  </head>
+  <body>
+    <!-- Text comes from i18n.ts: each data-i18n names the string shown in that element. -->
+    <main class="page mw2i7">
+      <header class="hero">
+        <img src="assets/logo.png" alt="MakerWorld to Creality - print profile converter" />
+        <label class="language">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M3 12h18M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.400 5.600 12 3z" />
+          </svg>
+          <span data-i18n="options.language"></span>
+          <select id="language">
+            <option value="auto" data-i18n="options.language.auto"></option>
+            <option value="en">English</option>
+            <option value="th">ไทย</option>
+          </select>
+        </label>
+      </header>
+
+      <section class="welcome" id="welcome" hidden>
+        <div>
+          <h2 data-i18n="welcome.title"></h2>
+          <p data-i18n="welcome.text"></p>
+        </div>
+        <button id="welcome-dismiss" data-i18n="welcome.dismiss"></button>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h2 class="eyebrow" data-i18n="options.group.printer"></h2>
+          <label class="field">
+            <span data-i18n="options.printer"></span>
+            <select id="printer"></select>
+          </label>
+          <div class="pair">
+            <label class="field">
+              <span data-i18n="options.nozzle"></span>
+              <select id="nozzle"></select>
+            </label>
+            <label class="field">
+              <span data-i18n="options.slots"></span>
+              <select id="slots">
+                <option value="4">4</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+              </select>
+            </label>
+          </div>
+          <p class="hint muted" data-i18n="options.slotsHint"></p>
+          <label class="field">
+            <span data-i18n="options.bed"></span>
+            <select id="bedType">
+              <option value="default" data-i18n="options.bed.default"></option>
+              <option value="Cool Plate">Cool Plate</option>
+              <option value="High Temp Plate">Smooth PEI Plate / High Temp Plate</option>
+              <option value="Textured PEI Plate">Textured PEI Plate</option>
+              <option value="Epoxy Resin Plate">Epoxy Resin Plate</option>
+              <option value="Engineering Plate">Engineering Plate</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2 class="eyebrow" data-i18n="options.group.conversion"></h2>
+          <label class="field">
+            <span data-i18n="options.family"></span>
+            <select id="filamentFamily">
+              <option value="generic" data-i18n="options.family.generic"></option>
+              <option value="hyper" data-i18n="options.family.hyper"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="options.overflow"></span>
+            <select id="overflow">
+              <option value="ask" data-i18n="options.overflow.ask"></option>
+              <option value="merge" data-i18n="options.overflow.merge"></option>
+              <option value="keep" data-i18n="options.overflow.keep"></option>
+              <option value="stop" data-i18n="options.overflow.stop"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="options.scope"></span>
+            <select id="overflowScope">
+              <option value="plate" data-i18n="options.scope.plate"></option>
+              <option value="project" data-i18n="options.scope.project"></option>
+            </select>
+          </label>
+        </section>
+      </div>
+
+      <section class="card">
+        <h2 class="eyebrow" data-i18n="options.convertFile"></h2>
+        <p class="muted" data-i18n="options.convertFileHint"></p>
+        <div class="drop" id="drop" role="button" tabindex="0">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4M5 16v2a2 2 0 002 2h10a2 2 0 002-2v-2" />
+          </svg>
+          <span data-i18n="options.drop"></span>
+        </div>
+        <input type="file" id="file" accept=".3mf" hidden />
+      </section>
+
+      <section class="card" id="result"></section>
+
+      <footer><span data-i18n="options.footer"></span> · <span id="version"></span></footer>
+    </main>
+    <div class="toast" id="saved" role="status"></div>
+    <script src="options.js"></script>
+  </body>
+</html>

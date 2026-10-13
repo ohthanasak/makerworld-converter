@@ -1,0 +1,396 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
+import { describe, expect, it } from 'vitest';
+import {
+  ConversionError,
+  analyze as analyzeFor,
+  catalog,
+  convert as convertFor,
+  outputFileName,
+  type Config,
+  type ConvertOptions,
+  type Message,
+  type PrinterBundle,
+} from '../src/core/convert';
+
+const loadPrinter = (id: string) =>
+  JSON.parse(readFileSync(join(__dirname, '..', 'src', 'assets', 'printers', `${id}.json`), 'utf8')) as PrinterBundle;
+
+// Most tests are about the conversion itself and use the printer the template came from.
+const i7 = loadPrinter('sparkx-i7');
+const convert = (input: Uint8Array, options?: ConvertOptions) => convertFor(input, i7, options);
+const analyze = (input: Uint8Array, options?: ConvertOptions) => analyzeFor(input, i7, options);
+
+const samples = join(__dirname, '..', '3mf-files');
+const sample = (path: string) => new Uint8Array(readFileSync(join(samples, path)));
+const unpack = (data: Uint8Array) => unzipSync(data);
+const text = (messages: Message[]) => messages.map((m) => m.text).join('\n');
+const settingsOf = (data: Uint8Array) => JSON.parse(strFromU8(unpack(data)['Metadata/project_settings.config']!)) as Config;
+const textOf = (data: Uint8Array, name: string) => strFromU8(unpack(data)[name]!);
+const buildItems = (data: Uint8Array) =>
+  [...textOf(data, '3D/3dmodel.model').matchAll(/<item[^>]*transform="([^"]+)"/g)].map((m) => m[1]!.split(' ').slice(9, 11).map(Number));
+
+// --- a self-contained project: six objects, each printed with its own filament ---
+
+const COLOURS = ['#FF0000', '#FE0000', '#00FF00', '#0000FF', '#FFFFFF', '#FAFAFAFF'];
+
+/** With `onePlateEach`, every object sits on a plate of its own instead of being unplaced. */
+/** `size` is the width, depth and height in mm of the one part that has a mesh. */
+function syntheticProject(overrides: Config = {}, onePlateEach = false, size: [number, number, number] = [20, 20, 20]): Uint8Array {
+  const [sx, sy, sz] = size;
+  const vertices = `<vertices><vertex x="${-sx / 2}" y="${-sy / 2}" z="0"/><vertex x="${sx / 2}" y="${sy / 2}" z="${sz}"/></vertices>`;
+  const count = COLOURS.length;
+  const settings: Config = {
+    printer_settings_id: 'Bambu Lab P1S 0.4 nozzle',
+    print_settings_id: '0.20mm Standard @BBL X1C',
+    layer_height: '0.2',
+    nozzle_diameter: ['0.4'],
+    printable_area: ['0x0', '256x0', '256x256', '0x256'],
+    printable_height: '250',
+    curr_bed_type: 'Textured PEI Plate',
+    filament_settings_id: COLOURS.map(() => 'Bambu PLA Basic @BBL X1C'),
+    filament_type: COLOURS.map(() => 'PLA'),
+    filament_colour: COLOURS,
+    // Row-major "from -> to" volumes; from i to j is 100 + 10*i + j.
+    flush_volumes_matrix: Array.from({ length: count * count }, (_, n) => {
+      const [from, to] = [Math.floor(n / count), n % count];
+      return from === to ? '0' : String(100 + 10 * from + to);
+    }),
+    different_settings_to_system: ['outer_wall_speed;wall_loops', ...COLOURS.map(() => ''), ''],
+    wall_loops: '5',
+    outer_wall_speed: ['999'],
+    ...overrides,
+  };
+  const objects = COLOURS.map((_, i) => `  <object id="${i + 1}">\n    <metadata key="extruder" value="${i + 1}"/>\n  </object>`).join('\n');
+  const ownPlates = COLOURS.map(
+    (_, i) => `  <plate>\n    <metadata key="plater_id" value="${i + 2}"/>\n    <model_instance>\n      <metadata key="object_id" value="${i + 1}"/>\n    </model_instance>\n  </plate>`,
+  ).join('\n');
+  const modelSettings = `<?xml version="1.0" encoding="UTF-8"?>\n<config>\n${objects}\n${onePlateEach ? ownPlates : ''}\n  <plate>\n    <metadata key="plater_id" value="1"/>\n    <metadata key="filament_maps" value="1 1 1 1 1 1"/>\n    <metadata key="gcode_file" value="Metadata/plate_1.gcode"/>\n  </plate>\n</config>\n`;
+  // One triangle painted with filaments 2 and 6 ("3C" is filament 6).
+  const model = `<?xml version="1.0" encoding="UTF-8"?>\n<model>\n <metadata name="Application">BambuStudio-02.00.00.00</metadata>\n <resources><object id="1"><mesh>${vertices}<triangles><triangle v1="0" v2="1" v3="2" paint_color="3C81"/></triangles></mesh></object></resources>\n <build>\n  <item objectid="1" transform="1 0 0 0 1 0 0 0 1 100 120 5" printable="1"/>\n </build>\n</model>\n`;
+  return zipSync({
+    'Metadata/project_settings.config': strToU8(JSON.stringify(settings)),
+    'Metadata/model_settings.config': strToU8(modelSettings),
+    'Metadata/plate_1.gcode': strToU8('; bambu gcode'),
+    '3D/3dmodel.model': strToU8(model),
+    '[Content_Types].xml': strToU8('<Types/>'),
+  });
+}
+
+describe('input validation', () => {
+  it('rejects files that are not zip archives', () => {
+    expect(() => convert(strToU8('hello'))).toThrowError(expect.objectContaining({ code: 'NOT_3MF' }));
+  });
+
+  it('rejects archives without a print profile', () => {
+    const empty = zipSync({ '3D/3dmodel.model': strToU8('<model/>') });
+    expect(() => convert(empty)).toThrowError(expect.objectContaining({ code: 'NO_PROJECT_SETTINGS' }));
+  });
+});
+
+describe('a project using more filaments than the CFS Lite holds', () => {
+  it('is flagged by analyze so the UI can ask first', () => {
+    const analysis = analyze(syntheticProject());
+    expect(analysis.usedCount).toBe(6);
+    expect(analysis.needsOverflowDecision).toBe(true);
+  });
+
+  it('stops by default and proposes which filaments to merge', () => {
+    let error: unknown;
+    try {
+      convert(syntheticProject());
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(ConversionError);
+    const { code, details } = error as ConversionError;
+    expect(code).toBe('TOO_MANY_FILAMENTS');
+    expect((details as { suggestedMerges: unknown }).suggestedMerges).toEqual([
+      { from: 2, into: 1 },
+      { from: 6, into: 5 },
+    ]);
+  });
+
+  it('merges the closest colours when asked to', () => {
+    const { data, report } = convert(syntheticProject(), { overflow: 'merge' });
+    const settings = settingsOf(data);
+
+    expect(settings.filament_colour).toEqual(['#FF0000', '#00FF00', '#0000FF', '#FFFFFF']);
+    expect(report.filaments.slotMap).toEqual({ 1: 1, 2: 1, 3: 2, 4: 3, 5: 4, 6: 4 });
+    expect(text(report.warnings)).toMatch(/Merged filaments/);
+
+    // Objects and painting point at the renumbered slots.
+    const extruders = [...textOf(data, 'Metadata/model_settings.config').matchAll(/key="extruder" value="(\d+)"/g)].map((m) => m[1]);
+    expect(extruders).toEqual(['1', '1', '2', '3', '4', '4']);
+    expect(textOf(data, '3D/3dmodel.model')).toContain('paint_color="1C41"');
+
+    // Purge volumes follow the filaments that were kept (source slots 1, 3, 4, 5).
+    expect(settings.flush_volumes_matrix).toEqual([
+      '0', '102', '103', '104',
+      '120', '0', '123', '124',
+      '130', '132', '0', '134',
+      '140', '142', '143', '0',
+    ]);
+    expect(settings.flush_volumes_vector).toHaveLength(8);
+  });
+
+  it('can keep every filament and warn instead', () => {
+    const { data, report } = convert(syntheticProject(), { overflow: 'keep' });
+    expect(settingsOf(data).filament_colour).toHaveLength(6);
+    expect(text(report.warnings)).toMatch(/more than the 4 filament slots/);
+  });
+});
+
+describe('many filaments spread over plates that each fit the CFS Lite', () => {
+  // Painting in the root model counts on every plate: the object's own filament plus 2 and 6.
+  const project = syntheticProject({}, true);
+
+  it('needs no decision and keeps every filament', () => {
+    const analysis = analyze(project);
+    expect(analysis).toMatchObject({ usedCount: 6, maxPerPlate: 3, needsOverflowDecision: false });
+
+    const { data, report } = convert(project);
+    expect(settingsOf(data).filament_colour).toHaveLength(6);
+    expect(report.filaments.merges).toEqual([]);
+    expect(report.warnings).toEqual([]);
+    expect(text(report.notes)).toMatch(/no plate uses more than 3/);
+  });
+
+  it('still asks when told to count the whole project', () => {
+    expect(analyze(project, { countPerPlate: false }).needsOverflowDecision).toBe(true);
+    expect(() => convert(project, { countPerPlate: false })).toThrowError(expect.objectContaining({ code: 'TOO_MANY_FILAMENTS' }));
+  });
+});
+
+describe('a converted project', () => {
+  const { data, report } = convert(syntheticProject(), { overflow: 'merge', now: new Date('2026-01-02T03:04:05Z') });
+  const settings = settingsOf(data);
+
+  it('is marked as a Creality Print project so it loads without the import dialog', () => {
+    expect(textOf(data, '3D/3dmodel.model')).toContain('<metadata name="Application">Creality_Print V');
+    expect(textOf(data, 'Metadata/creality.config')).toContain('<metadata key="CreationDate" value="2026-01-02"/>');
+    expect(textOf(data, 'Metadata/slice_info.config')).toContain('X-CX-Client-Type');
+    expect(Object.keys(unpack(data))[0]).toBe('[Content_Types].xml');
+  });
+
+  it('targets the SPARKX i7 presets', () => {
+    expect(settings.printer_settings_id).toBe('SPARKX i7 0.4 nozzle');
+    expect(settings.print_settings_id).toBe('0.20mm Standard @SPARKX i7 0.4 nozzle');
+    expect(settings.printable_area).toEqual(['0x0', '260x0', '260x260', '0x260']);
+    expect(settings.filament_settings_id).toEqual(Array(4).fill('Generic PLA @SPARKX i7 0.4 nozzle'));
+    expect(settings.nozzle_temperature).toHaveLength(4);
+  });
+
+  it('re-applies what the creator changed, without exceeding the i7 preset speeds', () => {
+    expect(settings.wall_loops).toBe('5');
+    expect(Number((settings.outer_wall_speed as string[])[0])).toBeLessThan(999);
+    expect(report.applied.map((a) => a.key)).toContain('wall_loops');
+    expect((settings.different_settings_to_system as string[])[0]).toContain('wall_loops');
+    expect(settings.different_settings_to_system).toHaveLength(4 + 2);
+  });
+
+  it('drops slice results and per-plate data made for the Bambu printer', () => {
+    expect(Object.keys(unpack(data))).not.toContain('Metadata/plate_1.gcode');
+    expect(report.removedEntries).toEqual(['Metadata/plate_1.gcode']);
+    const modelSettings = textOf(data, 'Metadata/model_settings.config');
+    expect(modelSettings).not.toMatch(/filament_maps|gcode_file/);
+    expect(modelSettings).toContain('plater_id');
+  });
+
+  it('keeps the object where the creator put it, relative to the plate centre', () => {
+    // 256 mm bed centre is 128; the i7's is 130.
+    expect(buildItems(data)).toEqual([[102, 122]]);
+  });
+});
+
+describe('process preset selection', () => {
+  it('uses the preset with the same layer height and profile name', () => {
+    const { report } = convert(syntheticProject({ print_settings_id: '0.12mm Fine @BBL X1C', layer_height: '0.12' }), { overflow: 'keep' });
+    expect(report.target.process).toBe('0.12mm Fine @SPARKX i7 0.4 nozzle');
+  });
+
+  it('falls back to the standard preset of that layer height', () => {
+    const { report } = convert(syntheticProject({ print_settings_id: '0.16mm Optimal @BBL X1C', layer_height: '0.16' }), { overflow: 'keep' });
+    expect(report.target.process).toBe('0.16mm Standard @SPARKX i7 0.4 nozzle');
+  });
+
+  it('keeps an in-between layer height on the nearest preset', () => {
+    const { data, report } = convert(syntheticProject({ layer_height: '0.18' }), { overflow: 'keep' });
+    expect(report.target.process).toMatch(/^0\.(16|20)mm Standard @SPARKX i7 0\.4 nozzle$/);
+    expect(settingsOf(data).layer_height).toBe('0.18');
+  });
+
+  it('clamps a layer height the nozzle cannot print', () => {
+    const { data, report } = convert(syntheticProject({ layer_height: '0.4' }), { overflow: 'keep' });
+    expect(settingsOf(data).layer_height).toBe('0.32');
+    expect(text(report.warnings)).toMatch(/Layer height changed from 0.4 to 0.32/);
+  });
+});
+
+describe('outputFileName', () => {
+  it.each([
+    ['Monitor+Riser.3mf', 'Monitor+Riser-i7.3mf'],
+    ['a/b:c?.3MF', 'a_b_c_-i7.3mf'],
+    ['', 'project-i7.3mf'],
+  ])('%j -> %j', (input, expected) => expect(outputFileName(input, 'i7')).toBe(expected));
+});
+
+describe.each(catalog.printers)('converting for the $name', (info) => {
+  const printer = loadPrinter(info.id);
+  const { data, report } = convertFor(syntheticProject(), printer, { overflow: 'keep' });
+  const settings = settingsOf(data);
+  const machineName = printer.nozzles['0.4']!;
+  const machine = printer.machines[machineName]!;
+
+  it('selects that printer and its bed', () => {
+    expect(settings.printer_settings_id).toBe(machineName);
+    expect(settings.printer_model).toBe(printer.printerModel);
+    expect(settings.printable_area).toEqual(machine.printable_area);
+    expect(settings.printable_height).toBe(machine.printable_height);
+    expect(settings.curr_bed_type).toBe(printer.defaultBedType);
+  });
+
+  it('uses only presets that printer has', () => {
+    expect(printer.processes).toHaveProperty([report.target.process]);
+    expect(printer.processes[report.target.process]!.compatible_printers).toContain(machineName);
+    for (const name of settings.filament_settings_id as string[]) expect(printer.filaments).toHaveProperty([name]);
+  });
+
+  it("takes machine settings from the printer, never from the template's printer", () => {
+    for (const [key, value] of Object.entries(machine)) {
+      if (key in settings && key !== 'name' && key !== 'printer_settings_id') expect(settings[key], key).toEqual(value);
+    }
+    for (const key of catalog.referenceKeys.machine) {
+      if (!(key in machine)) expect(settings, key).not.toHaveProperty([key]);
+    }
+  });
+
+  it('centres the plate on that bed', () => {
+    const [width, depth] = (machine.printable_area as string[])[2]!.split('x').map(Number);
+    // The source object sat 28 mm left of and 8 mm in front of the 256 mm bed's centre.
+    expect(buildItems(data)).toEqual([[width! / 2 - 28, depth! / 2 - 8]]);
+  });
+
+  it('offers a file name that says which printer it is for', () => {
+    expect(outputFileName('Cat.3mf', printer.suffix)).toBe(`Cat-${printer.suffix}.3mf`);
+  });
+});
+
+describe('size warnings come from the parts, not from the source printer', () => {
+  const keep = { overflow: 'keep' } as const;
+  const k2se = loadPrinter('k2-se');
+
+  it('says nothing when a small part goes to a smaller, shorter printer', () => {
+    // The synthetic source is 256 x 256 x 250 mm; the K2 SE is 220 x 215 x 245 mm.
+    expect(text(convertFor(syntheticProject(), k2se, keep).report.warnings)).not.toMatch(/tall|bed/i);
+  });
+
+  it('warns when a part is taller than the printer', () => {
+    // The part sits 5 mm up, so 250 mm of mesh tops out at 255 mm.
+    const tall = syntheticProject({}, false, [20, 20, 250]);
+    expect(text(convertFor(tall, k2se, keep).report.warnings)).toMatch(/A part is 255 mm tall, but the K2 SE prints up to 245 mm/);
+    expect(text(convert(tall, keep).report.warnings)).not.toMatch(/tall/);
+  });
+
+  it('warns when a part reaches beyond the bed', () => {
+    // 200 mm wide and 28 mm left of the plate centre: it reaches 128 mm, inside the i7's 130.
+    const wide = syntheticProject({}, false, [200, 20, 20]);
+    expect(text(convertFor(wide, k2se, keep).report.warnings)).toMatch(/1 part\(s\) reach beyond the K2 SE bed \(220 x 215 mm\)/);
+    expect(text(convert(wide, keep).report.warnings)).not.toMatch(/bed/);
+  });
+
+  it('counts a part that only fits because of where it sat on the source plate', () => {
+    // 150 mm wide, but placed 28 mm left of the plate centre: it reaches 103 mm, the K2 SE allows 110.
+    expect(text(convertFor(syntheticProject({}, false, [150, 20, 20]), k2se, keep).report.warnings)).not.toMatch(/bed/);
+    // 170 mm wide reaches 113 mm from the centre, although 170 < 220.
+    expect(text(convertFor(syntheticProject({}, false, [170, 20, 20]), k2se, keep).report.warnings)).toMatch(/reach beyond/);
+  });
+
+  it('falls back to comparing printers when the parts cannot be measured', () => {
+    const blank = zipSync({
+      'Metadata/project_settings.config': strToU8(
+        JSON.stringify({ printable_area: ['0x0', '256x0', '256x256', '0x256'], printable_height: '250', layer_height: '0.2', filament_colour: ['#FFFFFF'] }),
+      ),
+      '3D/3dmodel.model': strToU8('<model><build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 100 100 0"/></build></model>'),
+    });
+    const warnings = text(convertFor(blank, k2se, keep).report.warnings);
+    expect(warnings).toMatch(/source bed \(256 x 256 mm\) is larger/);
+    expect(warnings).toMatch(/source printer is taller/);
+  });
+});
+
+describe('nozzle selection', () => {
+  it('falls back to a nozzle the printer has presets for, and says so', () => {
+    const { data, report } = convertFor(syntheticProject(), loadPrinter('k2-se'), { nozzle: '0.8', overflow: 'keep' });
+    expect(settingsOf(data).printer_settings_id).toBe('Creality K2 SE 0.4 nozzle');
+    expect(text(report.warnings)).toMatch(/no 0.8 mm nozzle preset/);
+  });
+
+  it('selects the build plate the user chose, without remarking on it', () => {
+    const { data, report } = convertFor(syntheticProject(), loadPrinter('k3'), { bedType: 'High Temp Plate', overflow: 'keep' });
+    expect(settingsOf(data).curr_bed_type).toBe('High Temp Plate');
+    expect(text(report.warnings)).not.toMatch(/Build plate/);
+  });
+
+  it('honours a larger slot count', () => {
+    expect(analyzeFor(syntheticProject(), loadPrinter('k2-plus'), { slots: 8 }).needsOverflowDecision).toBe(false);
+    expect(convertFor(syntheticProject(), loadPrinter('k2-plus'), { slots: 8 }).report.filaments.target).toHaveLength(6);
+  });
+});
+
+// --- real MakerWorld downloads, compared with what Creality Print 7.3 makes of them ---
+
+describe.skipIf(!existsSync(join(samples, 'makerworld')))('MakerWorld samples', () => {
+  // Deliberate differences from Creality Print's own import: it moves the prime tower,
+  // and it writes this one percentage with a "%" the preset file does not have.
+  const EXPECTED_DIFFERENCES = ['wipe_tower_x', 'wipe_tower_y', 'filament_retract_before_wipe'];
+
+  it.each(['Display+Stand+Backing+V1', 'HexShelf'])('%s matches the settings Creality Print produces', (name) => {
+    const ours = settingsOf(convert(sample(`makerworld/${name}.3mf`), { filamentFamily: 'hyper' }).data);
+    const theirs = settingsOf(sample(`makerworld-to-i7/${name}/${name}.3mf`));
+    const differing = Object.keys({ ...ours, ...theirs }).filter((key) => JSON.stringify(ours[key]) !== JSON.stringify(theirs[key]));
+    expect(differing.filter((key) => !EXPECTED_DIFFERENCES.includes(key))).toEqual([]);
+  });
+
+  it('puts every plate of an 11-plate A1 mini project on the i7 plate grid', () => {
+    const { data, report } = convert(sample('makerworld/HexShelf.3mf'));
+    const theirs = buildItems(sample('makerworld-to-i7/HexShelf/HexShelf.3mf'));
+    const ours = buildItems(data);
+    expect(report.plates).toEqual({ count: 11, itemsMoved: 11 });
+    ours.forEach(([x, y], i) => {
+      // Creality Print centres each plate; we keep the creator's offset, never more than a bed away.
+      expect(Math.abs(x! - theirs[i]![0]!)).toBeLessThan(90);
+      expect(y).toBeCloseTo(theirs[i]![1]!, 3);
+    });
+    expect(settingsOf(data).curr_bed_type).toBe('Textured PEI Plate');
+    expect(text(report.warnings)).toMatch(/Supertack Plate/);
+  });
+
+  it('drops filaments the project declares but never prints with', () => {
+    const riser = convert(sample('makerworld/Monitor+Riser.3mf'));
+    expect(riser.report.filaments.source).toHaveLength(4);
+    expect(riser.report.filaments.target.map((f) => f.preset)).toEqual(['CR-PLA Matte @SPARKX i7 0.4 nozzle']);
+
+    const shelf = convert(sample('makerworld/parametric-wall-shelf-square.3mf'));
+    expect(shelf.report.filaments.source).toHaveLength(8);
+    expect(shelf.report.filaments.target).toMatchObject([{ preset: 'Generic PETG @SPARKX i7 0.4 nozzle', colour: '#ADB1B2', sources: [2] }]);
+    expect(textOf(shelf.data, 'Metadata/model_settings.config')).not.toMatch(/key="extruder" value="[2-9]"/);
+  });
+
+  it('keeps a two-colour project two-colour, with its purge volumes', () => {
+    const { data } = convert(sample('makerworld/Profile+-+128mm.3mf'));
+    const settings = settingsOf(data);
+    expect(settings.filament_colour).toEqual(['#161616', '#68724D']);
+    expect(settings.flush_volumes_matrix).toEqual(['0', '340', '123', '0']);
+    expect(settings.filament_settings_id).toEqual(['Generic PLA @SPARKX i7 0.4 nozzle', 'CR-PLA Matte @SPARKX i7 0.4 nozzle']);
+  });
+
+  it('keeps supports the creator enabled, and their tree style', () => {
+    const { data } = convert(sample('makerworld/Parametric-Wall-Shelf-with-Hidden-Keyhole-Mount-rounded.3mf'));
+    const settings = settingsOf(data);
+    expect(settings.enable_support).toBe('1');
+    expect(settings.support_type).toBe('tree(auto)');
+    expect(settings.layer_height).toBe('0.26');
+  });
+});
