@@ -1,14 +1,14 @@
-![MakerWorld to Creality](src/extension/assets/logo.png)
+![MakerWorld Converter](src/extension/assets/logo.png)
 
-# MakerWorld to Creality
+# MakerWorld Converter
 
-A browser extension that converts MakerWorld print profiles into Creality Print projects, right on the MakerWorld page. The converted file opens in Creality Print as a native project for your printer, with the creator's settings carried over.
+A browser extension that converts MakerWorld print profiles into Creality Print and Snapmaker Orca projects, right on the MakerWorld page. The converted file opens in the slicer as a native project for your printer, with the creator's settings carried over.
 
-ส่วนขยายเบราว์เซอร์ที่แปลง print profile จาก MakerWorld เป็น project ของ Creality Print ได้จากหน้า MakerWorld โดยตรง รองรับภาษาไทยและอังกฤษ
+ส่วนขยายเบราว์เซอร์ที่แปลง print profile จาก MakerWorld เป็น project ของ Creality Print และ Snapmaker Orca ได้จากหน้า MakerWorld โดยตรง รองรับภาษาไทยและอังกฤษ
 
 Everything runs in your browser. No file is uploaded anywhere.
 
-> **Status: early, for personal use.** Converted files have been opened in Creality Print 7.3, but nothing has been printed from one yet. Only the SPARKX i7 has been used on the real MakerWorld site. See [Known limits](#known-limits).
+> **Status: early, for personal use.** Converted files have been opened in Creality Print 7.3 and test-printed on a SPARKX i7, the only printer used so far on the real MakerWorld site. Snapmaker U1 files have been sliced with the Snapmaker Orca command line but not printed. See [Known limits](#known-limits).
 
 ## Supported printers
 
@@ -21,8 +21,9 @@ Everything runs in your browser. No file is uploaded anywhere.
 | K2 Plus | 350 x 350 x 350 | 0.2 / 0.4 / 0.6 / 0.8 |
 | K2 SE | 220 x 215 x 245 | 0.4 |
 | K3 | 260 x 260 x 260 | 0.4 |
+| Snapmaker U1 | 270 x 270 x 270 | 0.2 / 0.4 / 0.6 / 0.8 |
 
-The data comes from the system presets of Creality Print 7.3.
+The Creality data comes from the system presets of Creality Print 7.3. The Snapmaker U1 is converted by the engine of [MakerWorld to Snapmaker U1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) v1.9.0, bundled unmodified, with its machine G-code and preset names updated from Snapmaker Orca 2.4. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
 
 ## How to use it
 
@@ -66,6 +67,7 @@ After pulling changes, run `npm run build` again and press **Reload** on the ext
 | `npm run build` | Bundles the extension into `dist/chrome` |
 | `npm run convert -- [--printer k2-plus] file.3mf` | Converts files from the command line into `out/` |
 | `npm run presets` | Regenerates `src/assets/` from a local Creality Print install |
+| `npm run presets:u1` | Regenerates `src/assets/u1-machine.json` from a local Snapmaker Orca install |
 | `npm run icons` | Regenerates icons and logo from `design/` |
 
 Layout:
@@ -87,7 +89,8 @@ Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That 
 
 ## Known limits
 
-- **Nothing has been printed** from a converted file yet.
+- **Printing:** converted files have been test-printed on a SPARKX i7 only. Nothing has been printed on a Snapmaker U1 yet.
+- **Filaments on the U1** use Snapmaker's generic preset for their material, keeping the creator's temperatures and cooling. Flow limits are kept only up to that preset's limit, so prints can take longer than MakerWorld shows. Pressure advance and filament G-code are not carried over, because they belong to another printer.
 - **Purge volumes** between colours are copied from the source project, where they were computed for a Bambu hotend. Recalculate them in Creality Print if colours bleed.
 - **K3** has four nozzles. Single-colour projects open correctly; multi-colour projects are untested, and filaments are not spread over the nozzles.
 - **Printers other than the SPARKX i7 and K3** pass the tests, but no converted file for them has been opened in Creality Print.
@@ -97,14 +100,14 @@ Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That 
 
 ## Credits
 
-The idea of converting MakerWorld profiles in the browser, and of capturing MakerWorld's own download instead of calling its API, comes from [MakerWorld to Snapmaker U1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) by Dragon2203. No code from that project is used here.
+The idea of converting MakerWorld profiles in the browser, and of capturing MakerWorld's own download instead of calling its API, comes from [MakerWorld to Snapmaker U1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) by Dragon2203. Its conversion engine is bundled unmodified in `vendor/` for the Snapmaker U1.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the software and data this project includes.
 
 ## License
 
-Not chosen yet. Until a license is added, the usual copyright rules apply. Note that `src/assets/` is derived from Creality Print's profiles, which are AGPL-3.0; see the notices file.
+Not chosen yet. Until a license is added, the usual copyright rules apply. Note that `src/assets/` is derived from Creality Print's profiles, which are AGPL-3.0, and `vendor/` is partly under the PolyForm Noncommercial License; see the notices file.
 
 ## Disclaimer
 
-This project is not affiliated with Creality, Bambu Lab or MakerWorld. Always review a converted project in Creality Print before printing. You are responsible for what you send to your printer.
+This project is not affiliated with Creality, Snapmaker, Bambu Lab or MakerWorld. Always review a converted project in the slicer before printing. You are responsible for what you send to your printer.
