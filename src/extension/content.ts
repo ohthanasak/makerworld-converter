@@ -1,6 +1,7 @@
 // Adds a "Convert for <printer>" button to MakerWorld model pages, under MakerWorld's
 // own download button. The download itself goes through MakerWorld's "Download 3MF".
 import { convertWithPrompts, openSettings, printerName, saveFile } from './flow';
+import { fileNameFromPath, modelNameFromTitle } from './names';
 import { loadSettings } from './storage';
 import { initLanguage, t } from './i18n';
 import { CHANNEL, type FromPage, type ToPage } from './messages';
@@ -16,7 +17,7 @@ const toPage = (message: ToPage) => window.postMessage({ channel: CHANNEL, ...me
 // --- the button and its panel, isolated from the page's styles ---
 
 const host = document.createElement('div');
-host.id = 'makerworld-to-creality';
+host.id = 'makerworld-converter';
 const shadow = host.attachShadow({ mode: 'open' });
 shadow.innerHTML = `
   <style>${STYLE}
@@ -117,7 +118,10 @@ function waitForCapture(): Promise<Capture> {
       const message = event.data;
       if (message.type === 'request-seen') seen.push(message.url);
       if (message.type === 'captured' || message.type === 'link') finish(() => resolve(message));
-      if (message.type === 'capture-failed') finish(() => reject(new Error(t('error.notDelivered', { reason: message.reason }))));
+      if (message.type === 'capture-failed') {
+        const reason = message.status ? t('error.httpStatus', { status: message.status }) : (message.reason ?? '');
+        finish(() => reject(new Error(t('error.notDelivered', { reason }))));
+      }
     };
     const timer = setTimeout(
       () => finish(() => reject(new Error(timeoutMessage()))),
@@ -171,7 +175,7 @@ async function download(url: string): Promise<Downloaded> {
     dispositionFileName(response.headers.get('content-disposition')),
     // Signed storage links often carry the intended file name as a query parameter.
     dispositionFileName(parsed.searchParams.get('response-content-disposition')),
-    decodeURIComponent(parsed.pathname.split('/').pop() ?? ''),
+    fileNameFromPath(parsed.pathname),
   ];
   const name = candidates.find((c): c is string => !!c && /\.3mf$/i.test(c) && !isOpaqueName(c)) ?? null;
   return { bytes: new Uint8Array(await response.arrayBuffer()), name };
@@ -179,7 +183,7 @@ async function download(url: string): Promise<Downloaded> {
 
 /** MakerWorld answers with a small JSON pointing at the real file; follow it. */
 async function resolveFile(capture: Capture): Promise<{ bytes: Uint8Array; name: string }> {
-  const pageName = document.title.replace(/\s*[-|].*$/, '').trim() || 'makerworld-model';
+  const pageName = modelNameFromTitle(document.title);
   if (capture.type === 'link') {
     const file = await download(capture.url);
     return { bytes: file.bytes, name: file.name ?? pageName };
@@ -235,7 +239,7 @@ async function run() {
     show(reportHtml(result) + `<button class="settings-link" data-open-settings>${escapeHtml(t('report.changeSettings'))}</button>`);
   } catch (error) {
     // The panel tells the user; console.error would also flag the extension as broken in chrome://extensions.
-    console.info('[MakerWorld to Creality]', error);
+    console.info('[MakerWorld Converter]', error);
     show(errorHtml(error));
   } finally {
     toPage({ type: 'disarm' });

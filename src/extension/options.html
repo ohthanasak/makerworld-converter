@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>MakerWorld to Creality</title>
+    <title>MakerWorld Converter</title>
     <link rel="icon" href="assets/icon32.png" />
     <style>
       :root {
@@ -58,7 +58,7 @@
       .language select:focus-visible { box-shadow: none; }
 
       .welcome { display: flex; align-items: center; gap: 18px; padding: 18px 22px; border-radius: 18px; color: #fff; background: var(--brand); box-shadow: 0 10px 28px rgba(11, 99, 246, 0.28); }
-      .welcome[hidden] { display: none; }
+      [hidden] { display: none !important; }
       .welcome h2 { margin: 0 0 4px; font-size: 17px; }
       .welcome p { margin: 0; line-height: 1.55; opacity: 0.95; }
       .welcome button { flex: none; padding: 9px 18px; border: 0; border-radius: 999px; font-weight: 700; color: #0b63f6; background: #fff; }
@@ -137,9 +137,9 @@
   </head>
   <body>
     <!-- Text comes from i18n.ts: each data-i18n names the string shown in that element. -->
-    <main class="page mw2i7">
+    <main class="page mwc">
       <header class="hero">
-        <img src="assets/logo.png" alt="MakerWorld to Creality - print profile converter" />
+        <img src="assets/logo.png" alt="MakerWorld Converter" />
         <label class="language">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
@@ -169,12 +169,13 @@
             <span data-i18n="options.printer"></span>
             <select id="printer"></select>
           </label>
+          <p class="hint muted" id="u1-hint" data-i18n="options.u1Hint" hidden></p>
           <div class="pair">
             <label class="field">
               <span data-i18n="options.nozzle"></span>
               <select id="nozzle"></select>
             </label>
-            <label class="field">
+            <label class="field" data-creality-only>
               <span data-i18n="options.slots"></span>
               <select id="slots">
                 <option value="4">4</option>
@@ -184,8 +185,8 @@
               </select>
             </label>
           </div>
-          <p class="hint muted" data-i18n="options.slotsHint"></p>
-          <label class="field">
+          <p class="hint muted" data-i18n="options.slotsHint" data-creality-only></p>
+          <label class="field" data-creality-only>
             <span data-i18n="options.bed"></span>
             <select id="bedType">
               <option value="default" data-i18n="options.bed.default"></option>
@@ -198,7 +199,7 @@
           </label>
         </section>
 
-        <section class="card">
+        <section class="card" data-creality-only>
           <h2 class="eyebrow" data-i18n="options.group.conversion"></h2>
           <label class="field">
             <span data-i18n="options.family"></span>
@@ -243,6 +244,7 @@
       <footer><span data-i18n="options.footer"></span> · <span id="version"></span></footer>
     </main>
     <div class="toast" id="saved" role="status"></div>
+    <script src="u1-engine.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

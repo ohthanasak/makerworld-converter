@@ -36,6 +36,32 @@ const UI_ENGLISH = {
   'report.kept': '{count} creator settings kept',
   'report.left': ", {count} left to the printer's preset",
   'report.check': 'Open the file in Creality Print and check it before printing.',
+  'report.u1Check': 'Open the file in Snapmaker Orca and check it before printing.',
+  'report.u1Unchanged': 'This project was already made for the Snapmaker U1, so nothing in it was changed.',
+  'report.u1UnchangedTitle': 'Ready for the {printer}',
+  'report.u1Nozzle': 'nozzle {nozzle} mm',
+  'report.u1NozzleKept': 'This project is set up for a {project} mm nozzle and your settings say {selected} mm. It was left as it is, so change the printer in Snapmaker Orca if you print with {selected} mm.',
+  'report.u1NozzleChanged': 'The creator used a {project} mm nozzle. This file is set up for your {selected} mm nozzle, so check the layer height and line widths.',
+  'report.u1LayerClamped': 'A {nozzle} mm nozzle cannot print the creator\'s {from} mm layers, so the layer height is now {to} mm.',
+  'report.u1Actions': 'Adjustments made for the U1: {count}',
+  'report.u1TooManyFilaments': 'One plate in this project needs {count} filaments and the U1 has 4 toolheads. Reduce its colours in Snapmaker Orca before slicing.',
+  'options.u1Hint': 'The file opens in Snapmaker Orca. Filament slots, build plate and the conversion settings apply to Creality printers only.',
+  'u1.action.tree-support-variable-layer-style': 'Variable layer height does not work with this tree support style, so the style was changed to Tree Hybrid.',
+  'u1.action.reset-negative-raft-first-layer-expansion': 'A negative raft first-layer expansion is not valid on the U1, so it was reset to the U1 default.',
+  'u1.action.force-exclude-object': 'Exclude Object was turned on, which Adaptive Bed Mesh and object-aware features need.',
+  'u1.action.fix-multi-plate-positioning': 'Objects on each plate were moved from the source printer\'s plate layout to the U1\'s.',
+  'u1.action.use-u1-filament-preset': 'Filament presets made for other printers were replaced by the U1 presets for the same material. The creator\'s values are kept, without the other printer\'s G-code.',
+  'u1.action.limit-u1-flow': 'Flow limits above the U1 preset were lowered to it, because the creator set them on another printer. The print may take longer than MakerWorld shows.',
+  'u1.warning.flow-limit-lost': 'The filament flow limits could not be read from this project, so the slicer will use a very low default and prints will be slow. Choose the filaments again in Snapmaker Orca.',
+  'u1.warning.tree-variable': 'Variable layer height does not work with Tree Default or Organic support on the U1.',
+  'u1.warning.plate-positioning-skipped': 'Objects were not moved to the U1\'s plate layout because the project lacks the data for it. Check where they sit on each plate.',
+  'u1.warning.plate-unlinked': '{count} objects could not be matched to a plate, so their plates were left unchanged. Check where they sit.',
+  'u1.warning.plate-skipped': '{count} plates could not be adjusted safely and were left unchanged. Check where their objects sit.',
+  'u1.error.copy-input': 'The downloaded 3MF is empty or damaged. Try downloading the model again.',
+  'u1.error.load-source-zip': 'The 3MF could not be opened. Try again; if it keeps failing, the file itself may be damaged.',
+  'u1.error.parse-source-project': 'The project in this 3MF could not be read. It may not be a Bambu Studio project.',
+  'u1.error.build-u1-project': 'The Snapmaker U1 project could not be created from this file.',
+  'u1.error.other': 'The conversion to Snapmaker U1 failed. Reload the page and try again.',
   'overflow.title': 'This project uses {count} filaments',
   'overflow.question': 'Your printer is set up for {slots}. What should happen to the extra ones?',
   'overflow.questionPlate': 'Your printer is set up for {slots}, and one plate alone needs {max}. What should happen to the extra ones?',
@@ -43,7 +69,7 @@ const UI_ENGLISH = {
   'overflow.merge': 'Merge closest colours',
   'overflow.keep': 'Keep all {count}',
   'overflow.cancel': 'Cancel',
-  'options.title': 'MakerWorld to Creality',
+  'options.title': 'MakerWorld Converter',
   'options.settings': 'Settings',
   'options.group.printer': 'Printer',
   'options.group.conversion': 'Conversion',
@@ -106,6 +132,32 @@ const THAI: Dictionary = {
   'report.kept': 'คงค่าที่ผู้สร้างตั้งไว้ {count} รายการ',
   'report.left': ' และใช้ค่าของเครื่องแทน {count} รายการ',
   'report.check': 'เปิดไฟล์ใน Creality Print และตรวจสอบก่อนพิมพ์',
+  'report.u1Check': 'เปิดไฟล์ใน Snapmaker Orca และตรวจสอบก่อนพิมพ์',
+  'report.u1Unchanged': 'โปรเจกต์นี้ทำมาสำหรับ Snapmaker U1 อยู่แล้ว จึงไม่ได้แก้ไขอะไรในไฟล์',
+  'report.u1UnchangedTitle': 'พร้อมใช้กับ {printer}',
+  'report.u1Nozzle': 'หัวฉีด {nozzle} มม.',
+  'report.u1NozzleKept': 'โปรเจกต์นี้ตั้งไว้สำหรับหัวฉีด {project} มม. แต่การตั้งค่าของคุณคือ {selected} มม. ไฟล์นี้ไม่ได้ถูกแก้ไข ถ้าพิมพ์ด้วย {selected} มม. กรุณาเปลี่ยนเครื่องใน Snapmaker Orca',
+  'report.u1NozzleChanged': 'ผู้สร้างใช้หัวฉีด {project} มม. ไฟล์นี้ตั้งค่าเป็นหัวฉีด {selected} มม. ตามการตั้งค่าของคุณ กรุณาตรวจความสูงชั้นและความกว้างเส้น',
+  'report.u1LayerClamped': 'หัวฉีด {nozzle} มม. พิมพ์ชั้นสูง {from} มม. ของผู้สร้างไม่ได้ จึงปรับความสูงชั้นเป็น {to} มม.',
+  'report.u1Actions': 'ปรับค่าให้เข้ากับ U1 {count} รายการ',
+  'report.u1TooManyFilaments': 'มี plate หนึ่งในโปรเจกต์นี้ที่ใช้เส้นพลาสติก {count} สี แต่ U1 มี 4 หัวพิมพ์ กรุณาลดสีของ plate นั้นใน Snapmaker Orca ก่อน slice',
+  'options.u1Hint': 'ไฟล์จะเปิดใน Snapmaker Orca ส่วนจำนวนช่องเส้นพลาสติก แผ่นรองพิมพ์ และการตั้งค่าการแปลง ใช้กับเครื่อง Creality เท่านั้น',
+  'u1.action.tree-support-variable-layer-style': 'ความสูงชั้นแบบปรับได้ใช้กับ support แบบต้นไม้รูปแบบนี้ไม่ได้ จึงเปลี่ยนเป็น Tree Hybrid',
+  'u1.action.reset-negative-raft-first-layer-expansion': 'ค่าการขยายชั้นแรกของ raft ที่ติดลบใช้กับ U1 ไม่ได้ จึงกลับไปใช้ค่าเริ่มต้นของ U1',
+  'u1.action.force-exclude-object': 'เปิด Exclude Object เพราะ Adaptive Bed Mesh และฟีเจอร์ที่ทำงานรายชิ้นงานต้องใช้',
+  'u1.action.fix-multi-plate-positioning': 'ย้ายชิ้นงานในแต่ละ plate จากผังของเครื่องต้นทางมาเป็นผังของ U1',
+  'u1.action.use-u1-filament-preset': 'เปลี่ยน preset เส้นพลาสติกของเครื่องอื่นเป็น preset ของ U1 ที่เป็นวัสดุเดียวกัน โดยคงค่าของผู้สร้างไว้ และเอา G-code ของเครื่องอื่นออก',
+  'u1.action.limit-u1-flow': 'ลดเพดานอัตราการไหลที่สูงกว่า preset ของ U1 ลงมาเท่า preset เพราะผู้สร้างตั้งไว้สำหรับเครื่องอื่น เวลาพิมพ์จึงอาจนานกว่าที่ MakerWorld แสดง',
+  'u1.warning.flow-limit-lost': 'อ่านค่าจำกัดอัตราการไหลของเส้นพลาสติกจากโปรเจกต์นี้ไม่ได้ slicer จะใช้ค่าเริ่มต้นที่ต่ำมาก ทำให้พิมพ์ช้า กรุณาเลือกเส้นพลาสติกใหม่ใน Snapmaker Orca',
+  'u1.warning.tree-variable': 'ความสูงชั้นแบบปรับได้ใช้กับ support แบบ Tree Default หรือ Organic บน U1 ไม่ได้',
+  'u1.warning.plate-positioning-skipped': 'ไม่ได้ย้ายชิ้นงานมาเป็นผังของ U1 เพราะโปรเจกต์ไม่มีข้อมูลที่ต้องใช้ กรุณาตรวจตำแหน่งชิ้นงานในแต่ละ plate',
+  'u1.warning.plate-unlinked': 'มีชิ้นงาน {count} ชิ้นที่จับคู่กับ plate ไม่ได้ จึงไม่ได้แก้ plate เหล่านั้น กรุณาตรวจตำแหน่งชิ้นงาน',
+  'u1.warning.plate-skipped': 'มี {count} plate ที่ปรับอย่างปลอดภัยไม่ได้ จึงไม่ได้แก้ไข กรุณาตรวจตำแหน่งชิ้นงานใน plate เหล่านั้น',
+  'u1.error.copy-input': 'ไฟล์ 3MF ที่ดาวน์โหลดมาว่างเปล่าหรือเสียหาย กรุณาดาวน์โหลดโมเดลอีกครั้ง',
+  'u1.error.load-source-zip': 'เปิดไฟล์ 3MF ไม่ได้ กรุณาลองใหม่ ถ้ายังไม่ได้ ไฟล์อาจเสียหาย',
+  'u1.error.parse-source-project': 'อ่านโปรเจกต์ในไฟล์ 3MF นี้ไม่ได้ ไฟล์อาจไม่ใช่โปรเจกต์ของ Bambu Studio',
+  'u1.error.build-u1-project': 'สร้างโปรเจกต์ Snapmaker U1 จากไฟล์นี้ไม่ได้',
+  'u1.error.other': 'แปลงเป็น Snapmaker U1 ไม่สำเร็จ กรุณา refresh หน้าเว็บแล้วลองใหม่',
   'overflow.title': 'โปรเจกต์นี้ใช้เส้นพลาสติก {count} สี',
   'overflow.question': 'เครื่องของคุณตั้งไว้ {slots} ช่อง จะทำอย่างไรกับสีที่เกิน?',
   'overflow.questionPlate': 'เครื่องของคุณตั้งไว้ {slots} ช่อง แต่มีแผ่นเดียวที่ต้องใช้ถึง {max} สี จะทำอย่างไรกับสีที่เกิน?',
@@ -113,7 +165,7 @@ const THAI: Dictionary = {
   'overflow.merge': 'รวมสีที่ใกล้กัน',
   'overflow.keep': 'เก็บไว้ทั้ง {count} สี',
   'overflow.cancel': 'ยกเลิก',
-  'options.title': 'MakerWorld to Creality',
+  'options.title': 'MakerWorld Converter',
   'options.settings': 'การตั้งค่า',
   'options.group.printer': 'เครื่องพิมพ์',
   'options.group.conversion': 'การแปลง',
@@ -199,6 +251,30 @@ export const t = (key: UiKey, params: MessageParams = {}) => fillTemplate(DICTIO
 export const tm = (message: Message) => fillTemplate(DICTIONARIES[current][message.code], message.params);
 
 /** A converter error in the current language; other errors keep their own text. */
+/** An adjustment the U1 engine made, in the interface language when it is one we know. */
+export function u1ActionText(action: { id: string; reason: string }): string {
+  const key = `u1.action.${action.id}`;
+  return key in UI_ENGLISH ? t(key as UiKey) : action.reason;
+}
+
+// The engine only gives these as English sentences, some with a number in them.
+const U1_WARNINGS: [RegExp, UiKey][] = [
+  [/^Variable layer height is not supported/, 'u1.warning.tree-variable'],
+  [/^Multi-plate positioning was skipped because/, 'u1.warning.plate-positioning-skipped'],
+  [/^Multi-plate positioning found (\d+)/, 'u1.warning.plate-unlinked'],
+  [/^Multi-plate positioning skipped (\d+)/, 'u1.warning.plate-skipped'],
+  [/^Filament flow limits could not be read/, 'u1.warning.flow-limit-lost'],
+];
+
+/** A problem the U1 engine reported; one we have no translation for stays in English. */
+export function u1WarningText(warning: string): string {
+  for (const [pattern, key] of U1_WARNINGS) {
+    const match = warning.match(pattern);
+    if (match) return t(key, { count: match[1] ?? '' });
+  }
+  return warning;
+}
+
 export function errorText(error: unknown): string {
   const { code, params } = (error ?? {}) as { code?: string; params?: MessageParams };
   if (code && code in ENGLISH) return fillTemplate(DICTIONARIES[current][code as MessageCode], params ?? {});

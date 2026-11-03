@@ -1,11 +1,12 @@
 {
-  "name": "makerworld-to-creality",
+  "name": "makerworld-converter",
   "version": "0.2.0",
   "private": true,
-  "description": "Convert MakerWorld print profiles into native Creality Print projects for SPARKX and K-series printers, in the browser.",
+  "description": "Convert MakerWorld print profiles into native Creality Print and Snapmaker Orca projects, in the browser.",
   "type": "module",
   "scripts": {
     "presets": "node scripts/build-presets.mjs",
+    "presets:u1": "node scripts/build-u1-presets.mjs",
     "icons": "node scripts/build-icons.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
@@ -17,8 +18,10 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.0.287",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^22.10.0",
     "esbuild": "^0.24.0",
+    "jsdom": "^24.1.3",
     "sharp": "^0.35.5",
     "typescript": "^5.7.0",
     "vitest": "^2.1.8"

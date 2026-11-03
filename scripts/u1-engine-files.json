@@ -1,0 +1,15 @@
+[
+  "lib/jszip.min.js",
+  "u1_custom_printer_profiles.js",
+  "u1_filament_merge.js",
+  "u1_project_merge.js",
+  "u1_profile_resolver.js",
+  "u1_compatibility.js",
+  "u1_model_parser.js",
+  "u1_bambu_parser.js",
+  "u1_project_parser.js",
+  "u1_project_builder.js",
+  "u1_3mf_metadata.js",
+  "u1_project_report.js",
+  "converter.js"
+]

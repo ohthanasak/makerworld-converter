@@ -1,7 +1,9 @@
 // Markup shared by the MakerWorld panel and the file converter page. Everything that
 // comes out of a 3MF (names, values) is escaped before it reaches innerHTML.
-import type { Analysis, ConversionReport, OverflowPolicy } from '../core/convert';
-import { errorText, t, tm } from './i18n';
+import type { Analysis, OverflowPolicy } from '../core/convert';
+import type { Converted } from './flow';
+import { errorText, t, tm, u1ActionText, u1WarningText } from './i18n';
+import type { U1Report } from './u1';
 
 export const escapeHtml = (text: unknown) =>
   String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -17,7 +19,7 @@ export const BRAND_GRADIENT = 'linear-gradient(100deg, #0b63f6 0%, #0a9bf5 55%, 
 // Colours are variables with light defaults: the panel on MakerWorld uses the defaults,
 // while the options page redefines them for dark mode.
 export const STYLE = `
-  :host, .mw2i7 { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink, #1c2024); }
+  :host, .mwc { font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink, #1c2024); }
   .card { background: var(--surface, #fff); border: 1px solid var(--line, #d9dde3); border-radius: 12px; box-shadow: 0 8px 28px rgba(15, 23, 42, .18); padding: 14px 16px; }
   h3 { margin: 0 0 8px; font-size: 14px; }
   p { margin: 6px 0; }
@@ -37,7 +39,41 @@ export const STYLE = `
   code { font: 12px ui-monospace, Consolas, monospace; }
 `;
 
-export function reportHtml({ report, fileName, printerName }: { report: ConversionReport; fileName: string; printerName: string }): string {
+function u1ReportHtml(report: U1Report, fileName: string, printerName: string): string {
+  const filaments = report.filaments
+    .map((f) => `<div class="row">${swatch(f.colour)}<span>${escapeHtml(t('report.slot', { slot: f.slot, preset: shortPreset(f.preset) || f.type }))}</span></div>`)
+    .join('');
+  const warnings = [
+    ...(report.tooManyOnPlate ? [t('report.u1TooManyFilaments', { count: report.tooManyOnPlate })] : []),
+    ...(report.otherNozzle
+      ? [
+          report.unchanged
+            ? t('report.u1NozzleKept', { project: report.nozzle, selected: report.otherNozzle })
+            : t('report.u1NozzleChanged', { project: report.otherNozzle, selected: report.nozzle }),
+        ]
+      : []),
+    ...(report.layerClamped ? [t('report.u1LayerClamped', { ...report.layerClamped, nozzle: report.nozzle })] : []),
+    ...report.warnings.map(u1WarningText),
+  ]
+    .map((w) => `<div class="warn">${escapeHtml(w)}</div>`)
+    .join('');
+  const actions = report.actions.map((a) => `<li>${escapeHtml(u1ActionText(a))}</li>`).join('');
+  const title = report.unchanged ? t('report.u1UnchangedTitle', { printer: printerName }) : t('report.title', { printer: printerName });
+  return `
+    <h3>${escapeHtml(title)}</h3>
+    <p class="muted">${escapeHtml(fileName)}</p>
+    ${report.unchanged ? `<div class="note">${escapeHtml(t('report.u1Unchanged'))}</div>` : ''}
+    <p>${report.unchanged ? '' : `${escapeHtml(report.sourceProcess)} &rarr; `}<b>${escapeHtml(shortPreset(report.targetProcess))}</b>
+      <span class="muted">(${escapeHtml(t('report.u1Nozzle', { nozzle: report.nozzle }))})</span></p>
+    ${filaments}
+    ${warnings}
+    ${actions ? `<details><summary>${escapeHtml(t('report.u1Actions', { count: report.actions.length }))}</summary><ul>${actions}</ul></details>` : ''}
+    <p class="muted">${escapeHtml(t('report.u1Check'))}</p>`;
+}
+
+export function reportHtml(converted: Converted): string {
+  if (converted.engine === 'u1') return u1ReportHtml(converted.report, converted.fileName, converted.printerName);
+  const { report, fileName, printerName } = converted;
   const filaments = report.filaments.target
     .map((f) => {
       const merged = f.sources.length > 1 ? ` <span class="muted">${escapeHtml(t('report.merged', { sources: f.sources.join(' + ') }))}</span>` : '';

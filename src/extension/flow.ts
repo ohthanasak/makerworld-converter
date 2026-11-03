@@ -4,6 +4,7 @@ import {
   catalog,
   convert,
   outputFileName,
+  unchangedFileName,
   type Analysis,
   type ConversionReport,
   type OverflowPolicy,
@@ -11,13 +12,18 @@ import {
 } from '../core/convert';
 import type { DownloadReply, ToBackground } from './messages';
 import { loadSettings } from './storage';
+import { U1_PRINTER, convertForU1, isU1, type U1Machine, type U1Report } from './u1';
 
-export interface Converted {
+interface ConvertedFile {
   data: Uint8Array;
   fileName: string;
   printerName: string;
-  report: ConversionReport;
 }
+
+export type Converted = ConvertedFile & ({ engine: 'creality'; report: ConversionReport } | { engine: 'u1'; report: U1Report });
+
+/** Every printer offered in the settings. */
+export const printers = [...catalog.printers, U1_PRINTER];
 
 /** Asks the user what to do with a project that needs too many filaments; null cancels. */
 export type OverflowPrompt = (analysis: Analysis) => Promise<OverflowPolicy | null>;
@@ -35,11 +41,18 @@ export function loadPrinter(id: string): Promise<PrinterBundle> {
   return bundle;
 }
 
+const loadU1Machine = () => fetch(chrome.runtime.getURL('assets/u1-machine.json')).then((response) => response.json() as Promise<U1Machine>);
+
 /** Display name of the printer currently selected in the settings. */
-export const printerName = (id: string) => (catalog.printers.find((p) => p.id === id) ?? catalog.printers[0]!).name;
+export const printerName = (id: string) => (printers.find((p) => p.id === id) ?? printers[0]!).name;
 
 export async function convertWithPrompts(bytes: Uint8Array, sourceName: string, ask: OverflowPrompt): Promise<Converted | null> {
   const settings = await loadSettings();
+  if (isU1(settings.printer)) {
+    const { data, report } = await convertForU1(bytes, settings.nozzle, await loadU1Machine());
+    const fileName = report.unchanged ? unchangedFileName(sourceName) : outputFileName(sourceName, 'U1');
+    return { engine: 'u1', data, report, fileName, printerName: U1_PRINTER.name };
+  }
   const printer = await loadPrinter(settings.printer);
   const options = {
     nozzle: settings.nozzle,
@@ -60,7 +73,7 @@ export async function convertWithPrompts(bytes: Uint8Array, sourceName: string, 
   }
 
   const { data, report } = convert(bytes, printer, { ...options, overflow });
-  return { data, fileName: outputFileName(sourceName, printer.suffix), printerName: printer.name, report };
+  return { engine: 'creality', data, fileName: outputFileName(sourceName, printer.suffix), printerName: printer.name, report };
 }
 
 /** Opens the settings page; content scripts have to ask the background worker to do it. */

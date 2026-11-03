@@ -9,6 +9,9 @@ const BLOCK_AFTER_CAPTURE_MS = 4000;
 
 let armed = false;
 let blockDownloadsUntil = 0;
+// Each conversion is one run. A response from an earlier run that timed out must not be
+// taken for this run's file: it could be a different model or print profile.
+let run = 0;
 
 const send = (message: FromPage, transfer: Transferable[] = []) =>
   window.postMessage({ channel: CHANNEL, ...message }, location.origin, transfer);
@@ -38,11 +41,16 @@ function takeOverLink(url: string): boolean {
   return true;
 }
 
-function captured(url: string, status: number, body: ArrayBuffer) {
+function captured(requestRun: number, url: string, status: number, body: ArrayBuffer) {
+  if (requestRun !== run) return;
   armed = false;
   blockDownloadsUntil = Date.now() + BLOCK_AFTER_CAPTURE_MS;
-  if (status < 200 || status >= 300) send({ type: 'capture-failed', reason: `MakerWorld answered HTTP ${status}` });
+  if (status < 200 || status >= 300) send({ type: 'capture-failed', status });
   else send({ type: 'captured', url, body }, [body]);
+}
+
+function captureFailed(requestRun: number, error: unknown) {
+  if (requestRun === run) send({ type: 'capture-failed', reason: String(error) });
 }
 
 const nativeFetch = window.fetch;
@@ -50,10 +58,11 @@ window.fetch = function (this: unknown, input: RequestInfo | URL, init?: Request
   const promise = nativeFetch.call(this, input, init);
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   if (isDownloadRequest(url)) {
+    const requestRun = run;
     promise
       // Clone so the page still gets to read its own response.
-      .then(async (response) => captured(url, response.status, await response.clone().arrayBuffer()))
-      .catch((error) => send({ type: 'capture-failed', reason: String(error) }));
+      .then(async (response) => captured(requestRun, url, response.status, await response.clone().arrayBuffer()))
+      .catch((error) => captureFailed(requestRun, error));
   }
   return promise;
 } as typeof window.fetch;
@@ -70,11 +79,12 @@ XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, method: string, 
 XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
   const url = requestUrls.get(this) ?? '';
   if (isDownloadRequest(url)) {
+    const requestRun = run;
     this.addEventListener('loadend', async () => {
       try {
-        captured(url, this.status, await responseBytes(this));
+        captured(requestRun, url, this.status, await responseBytes(this));
       } catch (error) {
-        send({ type: 'capture-failed', reason: String(error) });
+        captureFailed(requestRun, error);
       }
     });
   }
@@ -127,12 +137,21 @@ HTMLAnchorElement.prototype.click = function (this: HTMLAnchorElement) {
 const nativeOpen = window.open;
 window.open = function (this: Window, url?: string | URL, ...rest: unknown[]) {
   const target = url === undefined ? '' : String(url);
-  if (/\.3mf(\?|$)/i.test(target) && takeOverLink(new URL(target, location.href).href)) return null;
+  if (isBlocking() && /\.3mf(\?|$)/i.test(target)) {
+    takeOverLink(new URL(target, location.href).href);
+    return null;
+  }
   return (nativeOpen as (...args: unknown[]) => Window | null).call(this, url, ...rest);
 } as typeof window.open;
 
 window.addEventListener('message', (event: MessageEvent<Partial<ToPage> & { channel?: string }>) => {
   if (event.source !== window || event.data?.channel !== CHANNEL) return;
-  if (event.data.type === 'arm') armed = true;
-  if (event.data.type === 'disarm') armed = false;
+  if (event.data.type === 'arm') {
+    armed = true;
+    run++;
+  }
+  if (event.data.type === 'disarm') {
+    armed = false;
+    run++;
+  }
 });

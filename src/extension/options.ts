@@ -1,7 +1,7 @@
-import { catalog } from '../core/convert';
-import { convertWithPrompts, saveFile } from './flow';
+import { convertWithPrompts, printers, saveFile } from './flow';
 import { currentLanguage, initLanguage, t, type UiKey } from './i18n';
 import { loadSettings, saveSettings, type Settings } from './storage';
+import { isU1 } from './u1';
 import { STYLE, askOverflowIn, errorHtml, reportHtml } from './view';
 
 document.head.append(Object.assign(document.createElement('style'), { textContent: STYLE }));
@@ -29,19 +29,27 @@ const option = (value: string, label: string) => Object.assign(document.createEl
 
 /** Offers the nozzles the chosen printer has presets for; returns the one now selected. */
 function fillNozzles(printerId: string, wanted: string): string {
-  const printer = catalog.printers.find((p) => p.id === printerId) ?? catalog.printers[0]!;
+  const printer = printers.find((p) => p.id === printerId) ?? printers[0]!;
   const select = byId<HTMLSelectElement>('nozzle');
   select.replaceChildren(...printer.nozzles.map((nozzle) => option(nozzle, `${nozzle} mm`)));
   select.value = printer.nozzles.includes(wanted) ? wanted : printer.nozzles.includes('0.4') ? '0.4' : printer.nozzles[0]!;
   return select.value;
 }
 
+/** These only drive the Creality converter; the U1 engine has no use for them. */
+function showFieldsFor(printerId: string) {
+  const u1 = isU1(printerId);
+  document.querySelectorAll<HTMLElement>('[data-creality-only]').forEach((element) => (element.hidden = u1));
+  byId<HTMLElement>('u1-hint').hidden = !u1;
+}
+
 async function start() {
   await initLanguage(applyLanguage);
   applyLanguage();
   const settings = await loadSettings();
-  byId<HTMLSelectElement>('printer').replaceChildren(...catalog.printers.map((p) => option(p.id, p.name)));
+  byId<HTMLSelectElement>('printer').replaceChildren(...printers.map((p) => option(p.id, p.name)));
   fillNozzles(settings.printer, settings.nozzle);
+  showFieldsFor(settings.printer);
 
   for (const field of fields) {
     const select = byId<HTMLSelectElement>(field);
@@ -49,7 +57,10 @@ async function start() {
     select.addEventListener('change', async () => {
       const changes: Record<string, string> = { [field]: select.value };
       // A different printer may not have the nozzle that was selected before.
-      if (field === 'printer') changes.nozzle = fillNozzles(select.value, byId<HTMLSelectElement>('nozzle').value);
+      if (field === 'printer') {
+        changes.nozzle = fillNozzles(select.value, byId<HTMLSelectElement>('nozzle').value);
+        showFieldsFor(select.value);
+      }
       await saveSettings(changes);
       saved.textContent = t('options.saved');
       saved.classList.add('show');
@@ -93,7 +104,7 @@ async function convertFile(file: File) {
     await saveFile(converted.data, converted.fileName);
     result.innerHTML = reportHtml(converted);
   } catch (error) {
-    console.info('[MakerWorld to Creality]', error);
+    console.info('[MakerWorld Converter]', error);
     result.innerHTML = errorHtml(error);
   }
 }

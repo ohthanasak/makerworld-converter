@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "MakerWorld to Creality",
+  "name": "MakerWorld Converter",
   "version": "0.2.0",
-  "description": "Convert MakerWorld print profiles into Creality Print projects for SPARKX and K-series printers, right in your browser.",
+  "default_locale": "en",
+  "description": "__MSG_description__",
   "minimum_chrome_version": "111",
   "permissions": ["downloads", "storage"],
   "host_permissions": ["https://makerworld.com/*", "https://makerworld.com.cn/*"],
@@ -13,7 +14,7 @@
     "128": "assets/icon128.png"
   },
   "action": {
-    "default_title": "MakerWorld to Creality - settings and file converter",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "assets/icon16.png",
       "32": "assets/icon32.png"
@@ -35,13 +36,13 @@
     },
     {
       "matches": ["https://makerworld.com/*", "https://makerworld.com.cn/*"],
-      "js": ["content.js"],
+      "js": ["u1-engine.js", "content.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["printers/*.json"],
+      "resources": ["printers/*.json", "assets/profiles/*.json", "assets/u1-machine.json"],
       "matches": ["https://makerworld.com/*", "https://makerworld.com.cn/*"]
     }
   ]

@@ -1,0 +1,4 @@
+{
+  "description": { "message": "แปลง print profile จาก MakerWorld เป็นโปรเจกต์ของ Creality Print และ Snapmaker Orca ได้ในเบราว์เซอร์" },
+  "actionTitle": { "message": "MakerWorld Converter - การตั้งค่าและแปลงไฟล์" }
+}
