@@ -137,6 +137,71 @@ export function objectsByPlate(xml: string): number[][] {
   );
 }
 
+/** The plates that hold objects, by the id other files use for them. */
+export function platesWithObjects(xml: string): { id: number; objects: number[] }[] {
+  return [...xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)]
+    .map((plate, index) => ({
+      id: Number(plate[1]!.match(/key="plater_id" value="(\d+)"/)?.[1] ?? index + 1),
+      objects: [...plate[1]!.matchAll(/key="object_id" value="(\d+)"/g)].map((m) => Number(m[1])),
+    }))
+    .filter((plate) => plate.objects.length > 0);
+}
+
+// CustomGCode::Type in the slicer: only a tool change prints with the filament it names.
+// A colour change or pause merely records the filament that is active at that height.
+const TOOL_CHANGE_TYPE = '2';
+const isToolChange = (layerTag: string) => {
+  const type = layerTag.match(/\btype="(\d+)"/)?.[1];
+  // Projects from old slicers have no type and say what the layer does in its G-code.
+  return type === undefined ? /\bgcode="tool_change"/.test(layerTag) : type === TOOL_CHANGE_TYPE;
+};
+const layerExtruder = (layerTag: string) => Number(layerTag.match(/\bextruder="(\d+)"/)?.[1] ?? 0);
+
+/** Filaments that height changes switch to on each plate, keyed by plate id. */
+export function toolChangesByPlate(xml: string): Map<number, Set<number>> {
+  const result = new Map<number, Set<number>>();
+  for (const [, block] of xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) {
+    const id = Number(block!.match(/<plate_info\b[^>]*\bid="(\d+)"/)?.[1] ?? 0);
+    const slots = result.get(id) ?? new Set<number>();
+    for (const [tag] of block!.matchAll(/<layer\b[^>]*>/g)) {
+      if (isToolChange(tag) && layerExtruder(tag) > 0) slots.add(layerExtruder(tag));
+    }
+    result.set(id, slots);
+  }
+  return result;
+}
+
+/**
+ * Points height changes at the renumbered filaments. A pause may name a filament that was
+ * dropped because nothing prints with it; the slicer still needs one that exists.
+ */
+export function rewriteLayerChanges(xml: string, slotMap: Record<number, number>, colourOf: (slot: number) => string | undefined): string {
+  return xml.replace(/<layer\b[^>]*>/g, (tag) => {
+    const slot = layerExtruder(tag);
+    if (slot <= 0) return tag;
+    const mapped = slotMap[slot] ?? 1;
+    const renumbered = tag.replace(/\bextruder="\d+"/, `extruder="${mapped}"`);
+    const colour = colourOf(mapped);
+    return isToolChange(tag) && colour ? renumbered.replace(/\bcolor="[^"]*"/, `color="${colour}"`) : renumbered;
+  });
+}
+
+const RANGE_SLOT_OPTION = new RegExp(`(<option\\b[^>]*\\bopt_key="(?:${SLOT_KEYS})"[^>]*>)\\s*(\\d+)\\s*(</option>)`, 'g');
+
+/** Filament slots that height ranges print with. */
+export function slotsInLayerRanges(xml: string): Set<number> {
+  const used = new Set<number>();
+  for (const match of xml.matchAll(RANGE_SLOT_OPTION)) {
+    const slot = Number(match[2]);
+    if (slot > 0) used.add(slot);
+  }
+  return used;
+}
+
+export function rewriteLayerRanges(xml: string, slotMap: Record<number, number>): string {
+  return xml.replace(RANGE_SLOT_OPTION, (_all, head: string, slot: string, tail: string) => head + (slotMap[Number(slot)] ?? slot) + tail);
+}
+
 /** Model files each object of the root model is built from, keyed by object id. */
 export function componentFilesByObject(rootModelXml: string): Map<number, string[]> {
   const result = new Map<number, string[]>();

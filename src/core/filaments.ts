@@ -132,13 +132,20 @@ interface Group {
 const OTHER_PRESET_PENALTY = 40;
 const OTHER_MATERIAL_PENALTY = 10_000;
 
-/** Repeatedly joins the two most similar filaments until they fit the printer. */
-function mergeClosest(groups: Group[], limit: number): { from: number; into: number }[] {
-  while (groups.length > limit) {
+/**
+ * Repeatedly joins the two most similar filaments until they fit the printer. With `plates`
+ * (the filaments each plate prints with), one plate is one print: only filaments that share
+ * a plate with too many are joined, and the project as a whole may keep more than `limit`.
+ */
+function mergeClosest(groups: Group[], limit: number, plates?: number[][]): { from: number; into: number }[] {
+  const indexesOn = (plate: number[]) => groups.flatMap((g, i) => (g.sources.some((slot) => plate.includes(slot)) ? [i] : []));
+  const crowded = () => (plates ? plates.map(indexesOn).filter((on) => on.length > limit) : groups.length > limit ? [groups.map((_, i) => i)] : []);
+  for (let full = crowded(); full.length > 0; full = crowded()) {
     let best: [number, number] = [0, 1];
     let bestCost = Infinity;
     for (let a = 0; a < groups.length; a++) {
       for (let b = a + 1; b < groups.length; b++) {
+        if (!full.some((on) => on.includes(a) && on.includes(b))) continue;
         const sameMaterial = groups[a]!.type.toUpperCase() === groups[b]!.type.toUpperCase();
         const penalty = groups[a]!.preset === groups[b]!.preset ? 0 : sameMaterial ? OTHER_PRESET_PENALTY : OTHER_MATERIAL_PENALTY;
         const cost = colourDistance(groups[a]!.colour, groups[b]!.colour) + penalty;
@@ -158,6 +165,8 @@ export interface PlanOptions {
   overflow: OverflowPolicy;
   /** With 'keep': the extra filaments are no problem, so do not warn about them. */
   quietKeep?: boolean;
+  /** The filaments each plate prints with, when overflow is counted per plate. */
+  plates?: number[][];
 }
 
 export function planFilaments(
@@ -180,11 +189,11 @@ export function planFilaments(
   let merges: { from: number; into: number }[] = [];
   if (overflow && options.overflow !== 'keep') {
     const preview = groups.map((g) => ({ ...g, sources: [...g.sources] }));
-    const suggested = mergeClosest(preview, slots);
+    const suggested = mergeClosest(preview, slots, options.plates);
     if (options.overflow === 'stop') {
       throw new ConversionError('TOO_MANY_FILAMENTS', { count: groups.length, slots }, { used, suggestedMerges: suggested });
     }
-    merges = mergeClosest(groups, slots);
+    merges = mergeClosest(groups, slots, options.plates);
   }
   if (overflow && options.overflow === 'keep' && !options.quietKeep) {
     warnings.push(message('KEPT_TOO_MANY', { count: groups.length, slots }));

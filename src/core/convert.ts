@@ -13,13 +13,18 @@ import {
   crealityConfigXml,
   isDroppedEntry,
   objectsByPlate,
+  platesWithObjects,
   readApplication,
   relocateBuildItems,
+  rewriteLayerChanges,
+  rewriteLayerRanges,
   rewriteModelSettings,
   setApplication,
   sliceInfoXml,
   slotsByObject,
+  slotsInLayerRanges,
   slotsUsedInModelSettings,
+  toolChangesByPlate,
 } from './package';
 import { message, type Message } from './messages';
 import { paintStates, remapPaint } from './paint';
@@ -63,6 +68,8 @@ function resolveTarget(printer: PrinterBundle, options: ConvertOptions, warnings
 const PROJECT_SETTINGS = 'Metadata/project_settings.config';
 const MODEL_SETTINGS = 'Metadata/model_settings.config';
 const SLICE_INFO = 'Metadata/slice_info.config';
+const LAYER_CHANGES = 'Metadata/custom_gcode_per_layer.xml';
+const LAYER_RANGES = 'Metadata/layer_config_ranges.xml';
 const CREALITY_CONFIG = 'Metadata/creality.config';
 const ROOT_MODEL = '3D/3dmodel.model';
 const CONTENT_TYPES = '[Content_Types].xml';
@@ -82,6 +89,8 @@ interface Source {
   paintedModels: Map<string, string>;
   /** The most filaments any single plate prints with. */
   maxSlotsPerPlate: number;
+  /** The filaments each plate prints with; missing when that cannot be worked out. */
+  slotsPerPlate?: number[][];
 }
 
 function readSource(input: Uint8Array): Source {
@@ -102,6 +111,11 @@ function readSource(input: Uint8Array): Source {
   const modelSettings = entries[MODEL_SETTINGS] ? strFromU8(entries[MODEL_SETTINGS]) : '';
 
   const used = slotsUsedInModelSettings(modelSettings);
+  // Colours picked by height live in their own files, not on the objects.
+  const toolChanges = toolChangesByPlate(entries[LAYER_CHANGES] ? strFromU8(entries[LAYER_CHANGES]) : '');
+  const rangeSlots = slotsInLayerRanges(entries[LAYER_RANGES] ? strFromU8(entries[LAYER_RANGES]) : '');
+  toolChanges.forEach((slots) => slots.forEach((slot) => used.add(slot)));
+  rangeSlots.forEach((slot) => used.add(slot));
   const creatorKeys = creatorProcessKeys(settings);
   for (const key of FILAMENT_REFERENCE_KEYS) {
     const slot = Number(first(settings[key]));
@@ -136,24 +150,38 @@ function readSource(input: Uint8Array): Source {
   // One plate is one print, and the CFS Lite only has to hold that plate's filaments.
   const usedTotal = Math.max(filaments.filter((f) => f.used).length, 1);
   let maxSlotsPerPlate = usedTotal;
-  const plates = objectsByPlate(modelSettings).filter((objects) => objects.length > 0);
+  let slotsPerPlate: number[][] | undefined;
+  const plates = platesWithObjects(modelSettings);
   if (plates.length > 0 && !paintUnreadable) {
     const objectSlots = slotsByObject(modelSettings);
     const objectFiles = componentFilesByObject(entries[ROOT_MODEL] ? strFromU8(entries[ROOT_MODEL]) : '');
-    const perPlate = plates.map((objects) => {
+    slotsPerPlate = plates.map((plate) => {
       const slots = new Set<number>();
-      for (const id of objects) {
+      for (const id of plate.objects) {
         objectSlots.get(id)?.forEach((slot) => slots.add(slot));
         for (const file of objectFiles.get(id) ?? []) paintedByFile.get(file)?.forEach((slot) => slots.add(slot));
       }
-      // Painting stored in the root model cannot be tied to one object; count it everywhere.
+      toolChanges.get(plate.id)?.forEach((slot) => slots.add(slot));
+      // Painting in the root model and height ranges (which count objects by position, not
+      // by id) cannot be tied to one plate here; count them everywhere.
       paintedByFile.get(ROOT_MODEL)?.forEach((slot) => slots.add(slot));
-      return Math.max(slots.size, 1);
+      rangeSlots.forEach((slot) => slots.add(slot));
+      return [...slots];
     });
-    maxSlotsPerPlate = Math.min(usedTotal, Math.max(...perPlate));
+    maxSlotsPerPlate = Math.min(usedTotal, Math.max(...slotsPerPlate.map((slots) => Math.max(slots.length, 1))));
   }
-  return { entries, settings, modelSettings, filaments, paintedSlots, paintedModels, maxSlotsPerPlate };
+  return { entries, settings, modelSettings, filaments, paintedSlots, paintedModels, maxSlotsPerPlate, ...(slotsPerPlate ? { slotsPerPlate } : {}) };
 }
+
+/** The filaments a project actually prints with, and the most any one plate needs. */
+export function filamentUsage(input: Uint8Array): { used: number[]; maxPerPlate: number } {
+  const source = readSource(input);
+  return { used: source.filaments.filter((f) => f.used).map((f) => f.slot), maxPerPlate: source.maxSlotsPerPlate };
+}
+
+/** What overflow is counted against: each plate on its own, unless the user asked otherwise. */
+const platesToFit = (source: Source, options: ConvertOptions) =>
+  options.countPerPlate !== false && source.slotsPerPlate ? { plates: source.slotsPerPlate } : {};
 
 export interface Analysis {
   application: string;
@@ -177,7 +205,7 @@ export function analyze(input: Uint8Array, printer: PrinterBundle, options: Conv
   const source = readSource(input);
   const target = resolveTarget(printer, options);
   const usedCount = Math.max(source.filaments.filter((f) => f.used).length, 1);
-  const planOptions = { family: options.filamentFamily ?? 'generic', overflow: 'merge' } as const;
+  const planOptions = { family: options.filamentFamily ?? 'generic', overflow: 'merge', ...platesToFit(source, options) } as const;
   return {
     slots: target.slots,
     suggestedMerges: planFilaments(source.filaments, planOptions, target, []).merges,
@@ -228,12 +256,15 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
       family: options.filamentFamily ?? 'generic',
       overflow: platesFit ? 'keep' : (options.overflow ?? 'stop'),
       quietKeep: platesFit,
+      ...platesToFit(source, options),
     },
     target,
     warnings,
   );
-  if (plan.overflow && platesFit) {
-    notes.push(message('FITS_PER_PLATE', { count: plan.target.length, max: source.maxSlotsPerPlate }));
+  // Merging per plate can leave more filaments than slots in the project, and that is fine too.
+  const mergedPerPlate = plan.merges.length > 0 && plan.target.length > target.slots;
+  if (plan.overflow && (platesFit || mergedPerPlate)) {
+    notes.push(message('FITS_PER_PLATE', { count: plan.target.length, max: Math.min(source.maxSlotsPerPlate, target.slots) }));
   }
   if (plan.merges.length > 0) {
     const pairs = plan.merges.map((m) => `${m.from} into ${m.into}`).join(', ');
@@ -291,6 +322,9 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
   rewritten.set(CREALITY_CONFIG, crealityConfigXml(catalog, options.now ?? new Date()));
   rewritten.set(SLICE_INFO, sliceInfoXml(catalog));
   if (source.modelSettings) rewritten.set(MODEL_SETTINGS, rewriteModelSettings(source.modelSettings, plan.slotMap));
+  const colourOfSlot = (slot: number) => plan.target.find((f) => f.slot === slot)?.colour;
+  if (source.entries[LAYER_CHANGES]) rewritten.set(LAYER_CHANGES, rewriteLayerChanges(strFromU8(source.entries[LAYER_CHANGES]), plan.slotMap, colourOfSlot));
+  if (source.entries[LAYER_RANGES]) rewritten.set(LAYER_RANGES, rewriteLayerRanges(strFromU8(source.entries[LAYER_RANGES]), plan.slotMap));
 
   const mapSlot = (slot: number) => plan.slotMap[slot] ?? slot;
   if ([...source.paintedSlots].some((slot) => mapSlot(slot) !== slot)) {
@@ -365,8 +399,24 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
   return { data: zipSync(output), report };
 }
 
+const MAX_BASE_NAME = 180;
+
+/** A name browsers and file systems accept. Thai and other scripts stay as they are. */
+function safeBaseName(sourceName: string): string {
+  const base = sourceName
+    .replace(/\.3mf$/i, '')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_')
+    .slice(0, MAX_BASE_NAME)
+    .replace(/^[\s.~]+|[\s.]+$/g, '');
+  if (!base) return 'project';
+  return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(base) ? `_${base}` : base;
+}
+
 /** "Model Name.3mf" -> "Model Name-K2Plus.3mf" */
 export function outputFileName(sourceName: string, suffix: string): string {
-  const base = sourceName.replace(/\.3mf$/i, '').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'project';
-  return `${base}-${suffix}.3mf`;
+  return `${safeBaseName(sourceName)}-${suffix}.3mf`;
 }
+
+/** For a file saved without changes, so its name should not suggest otherwise. */
+export const unchangedFileName = (sourceName: string) => `${safeBaseName(sourceName)}.3mf`;

@@ -163,6 +163,88 @@ describe('many filaments spread over plates that each fit the CFS Lite', () => {
   });
 });
 
+describe('filaments chosen by height instead of by object', () => {
+  const LAYERS = 'Metadata/custom_gcode_per_layer.xml';
+  const RANGES = 'Metadata/layer_config_ranges.xml';
+  const RGB = ['#FF0000', '#00FF00', '#0000FF'];
+
+  /** Three filaments declared, one object printed with filament 2, plus the given files. */
+  function heightProject(files: Record<string, string>): Uint8Array {
+    const settings: Config = {
+      printer_settings_id: 'Bambu Lab P1S 0.4 nozzle',
+      print_settings_id: '0.20mm Standard @BBL X1C',
+      layer_height: '0.2',
+      nozzle_diameter: ['0.4'],
+      printable_area: ['0x0', '256x0', '256x256', '0x256'],
+      printable_height: '250',
+      filament_settings_id: RGB.map(() => 'Bambu PLA Basic @BBL X1C'),
+      filament_type: RGB.map(() => 'PLA'),
+      filament_colour: RGB,
+    };
+    const modelSettings = `<config>\n  <object id="1">\n    <metadata key="extruder" value="2"/>\n  </object>\n  <plate>\n    <metadata key="plater_id" value="1"/>\n    <model_instance>\n      <metadata key="object_id" value="1"/>\n    </model_instance>\n  </plate>\n</config>\n`;
+    const model = '<model>\n <resources><object id="1"><mesh><vertices><vertex x="-10" y="-10" z="0"/><vertex x="10" y="10" z="20"/></vertices></mesh></object></resources>\n <build>\n  <item objectid="1" transform="1 0 0 0 1 0 0 0 1 128 128 0"/>\n </build>\n</model>\n';
+    const encoded = Object.fromEntries(Object.entries(files).map(([name, content]) => [name, strToU8(content)]));
+    return zipSync({
+      'Metadata/project_settings.config': strToU8(JSON.stringify(settings)),
+      'Metadata/model_settings.config': strToU8(modelSettings),
+      '3D/3dmodel.model': strToU8(model),
+      ...encoded,
+    });
+  }
+
+  const layer = (type: number, extruder: number, color: string) => `<layer top_z="5" type="${type}" extruder="${extruder}" color="${color}" extra="" gcode=""/>`;
+  const layersOn = (plate: number, ...layers: string[]) =>
+    `<custom_gcodes_per_layer>\n<plate>\n<plate_info id="${plate}"/>\n${layers.join('\n')}\n<mode value="MultiAsSingle"/>\n</plate>\n</custom_gcodes_per_layer>\n`;
+  const withFile = (project: Uint8Array, name: string, content: string) => zipSync({ ...unzipSync(project), [name]: strToU8(content) });
+
+  it('keeps a filament that only a height change uses, and renumbers the change', () => {
+    const project = heightProject({ [LAYERS]: layersOn(1, layer(2, 3, '#0000FF')) });
+    expect(analyze(project).usedCount).toBe(2);
+
+    const { data } = convert(project);
+    expect(settingsOf(data).filament_colour).toEqual(['#00FF00', '#0000FF']);
+    expect(textOf(data, LAYERS)).toContain('type="2" extruder="2" color="#0000FF"');
+    expect(textOf(data, 'Metadata/model_settings.config')).toContain('key="extruder" value="1"');
+  });
+
+  it('points a height change at the filament it was merged into, with that colour', () => {
+    const project = withFile(syntheticProject(), LAYERS, layersOn(1, layer(2, 2, '#FE0000')));
+    const { data } = convert(project, { overflow: 'merge' });
+    expect(textOf(data, LAYERS)).toContain('type="2" extruder="1" color="#FF0000"');
+  });
+
+  it('does not keep a filament for a pause, but leaves the pause on a filament that exists', () => {
+    const { data } = convert(heightProject({ [LAYERS]: layersOn(1, layer(1, 3, '#0000FF')) }));
+    expect(settingsOf(data).filament_colour).toEqual(['#00FF00']);
+    expect(textOf(data, LAYERS)).toContain('type="1" extruder="1" color="#0000FF"');
+  });
+
+  it('counts height changes on the plate they happen on', () => {
+    const changes = [3, 4, 5].map((slot) => layer(2, slot, COLOURS[slot - 1]!));
+    const onPlate = withFile(syntheticProject({}, true), LAYERS, layersOn(2, ...changes));
+    // Plate 2 holds object 1: its own filament, painted 2 and 6, and the three changes.
+    expect(analyze(onPlate)).toMatchObject({ maxPerPlate: 6, needsOverflowDecision: true });
+
+    const elsewhere = withFile(syntheticProject({}, true), LAYERS, layersOn(99, ...changes));
+    expect(analyze(elsewhere)).toMatchObject({ maxPerPlate: 3, needsOverflowDecision: false });
+  });
+
+  it('keeps and renumbers a filament that a height range uses', () => {
+    const ranges = '<objects>\n <object id="1">\n  <range min_z="0" max_z="5">\n   <option opt_key="extruder">3</option>\n   <option opt_key="layer_height">0.2</option>\n  </range>\n </object>\n</objects>\n';
+    const { data } = convert(heightProject({ [RANGES]: ranges }));
+    expect(settingsOf(data).filament_colour).toEqual(['#00FF00', '#0000FF']);
+    expect(textOf(data, RANGES)).toContain('<option opt_key="extruder">2</option>');
+    expect(textOf(data, RANGES)).toContain('<option opt_key="layer_height">0.2</option>');
+  });
+
+  it('leaves a height range that inherits the filament of its object', () => {
+    const ranges = '<objects><object id="1"><range min_z="0" max_z="5"><option opt_key="extruder">0</option></range></object></objects>';
+    const { data } = convert(heightProject({ [RANGES]: ranges }));
+    expect(settingsOf(data).filament_colour).toEqual(['#00FF00']);
+    expect(textOf(data, RANGES)).toContain('<option opt_key="extruder">0</option>');
+  });
+});
+
 describe('a converted project', () => {
   const { data, report } = convert(syntheticProject(), { overflow: 'merge', now: new Date('2026-01-02T03:04:05Z') });
   const settings = settingsOf(data);

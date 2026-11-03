@@ -82,6 +82,8 @@ const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;
  * the preset (return `preset`), or allow a margin above it (e.g. Math.min(source, preset * 1.2)).
  */
 export function resolveMotionValue(source: number, preset: number): number {
+  // 0 in a preset means "no limit" or "automatic", not a speed to stay under.
+  if (preset === 0) return source;
   return Math.min(source, preset);
 }
 
