@@ -33,6 +33,7 @@ import {
   ConversionError,
   DEFAULT_SLOTS,
   first,
+  slicerName,
   type Config,
   type ConversionReport,
   type ConvertOptions,
@@ -55,7 +56,7 @@ function resolveTarget(printer: PrinterBundle, options: ConvertOptions, warnings
   const wanted = options.nozzle ?? '0.4';
   const nozzle = wanted in printer.nozzles ? wanted : available.includes('0.4') ? '0.4' : available[0]!;
   if (nozzle !== wanted) warnings.push(message('NOZZLE_UNAVAILABLE', { printer: printer.name, wanted, used: nozzle }));
-  const defaultSlots = catalog.printers.find((p) => p.id === printer.id)?.defaultSlots ?? DEFAULT_SLOTS;
+  const defaultSlots = printer.defaultSlots ?? catalog.printers.find((p) => p.id === printer.id)?.defaultSlots ?? DEFAULT_SLOTS;
   return {
     printer,
     nozzle,
@@ -271,7 +272,8 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
     warnings.push(message('MERGED_FILAMENTS', { slots: target.slots, pairs }));
   }
 
-  const built = buildSettings(source.settings, plan, target, template, catalog.referenceKeys, warnings);
+  const slicer = printer.slicer;
+  const built = buildSettings(source.settings, plan, target, slicer?.template ?? template, slicer?.referenceKeys ?? catalog.referenceKeys, warnings, options.filamentValues);
   const sourceBed = bedFromPrintableArea(source.settings.printable_area);
   const targetBed = bedFromPrintableArea(built.settings.printable_area);
   const sourceHeight = parseFloat(first(source.settings.printable_height));
@@ -293,12 +295,12 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
 
     const tallest = Math.max(0, ...placed.map((item) => item.max[2]));
     if (tallest > targetHeight + SIZE_TOLERANCE) {
-      warnings.push(message('PART_TOO_TALL', { height: Math.round(tallest * 10) / 10, limit: targetHeight, printer: printer.name }));
+      warnings.push(message('PART_TOO_TALL', { height: Math.round(tallest * 10) / 10, limit: targetHeight, printer: printer.name, slicer: slicerName(printer) }));
     }
     const overhanging = placed.filter((item) => !fitsOnBed(item, sourceBed, targetBed)).length;
     if (overhanging > 0) {
       warnings.push(
-        message('PARTS_OUTSIDE_BED', { count: overhanging, bed: `${targetBed.width} x ${targetBed.height}`, printer: printer.name }),
+        message('PARTS_OUTSIDE_BED', { count: overhanging, bed: `${targetBed.width} x ${targetBed.height}`, printer: printer.name, slicer: slicerName(printer) }),
       );
     }
   } else {
@@ -319,8 +321,13 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
   // --- rewrite the parts of the package that change ---
   const rewritten = new Map<string, string>();
   rewritten.set(PROJECT_SETTINGS, JSON.stringify(built.settings, null, 4));
-  rewritten.set(CREALITY_CONFIG, crealityConfigXml(catalog, options.now ?? new Date()));
-  rewritten.set(SLICE_INFO, sliceInfoXml(catalog));
+  // Creality Print recognises its own projects by creality.config; other slicers have none.
+  if (slicer) {
+    rewritten.set(SLICE_INFO, slicer.sliceInfo);
+  } else {
+    rewritten.set(CREALITY_CONFIG, crealityConfigXml(catalog, options.now ?? new Date()));
+    rewritten.set(SLICE_INFO, sliceInfoXml(catalog));
+  }
   if (source.modelSettings) rewritten.set(MODEL_SETTINGS, rewriteModelSettings(source.modelSettings, plan.slotMap));
   const colourOfSlot = (slot: number) => plan.target.find((f) => f.slot === slot)?.colour;
   if (source.entries[LAYER_CHANGES]) rewritten.set(LAYER_CHANGES, rewriteLayerChanges(strFromU8(source.entries[LAYER_CHANGES]), plan.slotMap, colourOfSlot));
@@ -355,7 +362,7 @@ export function convert(input: Uint8Array, printer: PrinterBundle, options: Conv
       xml = relocated.xml;
       itemsMoved = relocated.moved;
     }
-    rewritten.set(ROOT_MODEL, setApplication(xml, applicationTag(catalog)));
+    rewritten.set(ROOT_MODEL, setApplication(xml, slicer?.application ?? applicationTag(catalog)));
   }
 
   // --- write the package: content types first, as the 3MF container format expects ---

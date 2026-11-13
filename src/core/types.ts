@@ -20,7 +20,30 @@ export interface PrinterBundle {
   machines: Record<string, Config>;
   processes: Record<string, Config>;
   filaments: Record<string, Config>;
+  /** Filaments the printer holds at once; Creality printers take it from the catalog. */
+  defaultSlots?: number;
+  /** Set for a printer of another slicer than Creality Print, such as the Snapmaker U1. */
+  slicer?: SlicerProfile;
 }
+
+/** What makes a project native to a slicer other than Creality Print, taken from one it saved. */
+export interface SlicerProfile {
+  /** The slicer's name as users know it, e.g. "Snapmaker Orca". */
+  name: string;
+  /** The Application metadata of the model, e.g. "Snapmaker_Orca-2.4.1". */
+  application: string;
+  /** Metadata/slice_info.config as the slicer writes it. */
+  sliceInfo: string;
+  profileVersion: string;
+  referenceKeys: PrinterCatalog['referenceKeys'];
+  /** Filament lists are padded to this many entries, one per toolhead. */
+  minFilaments?: number;
+  /** A complete project_settings.config saved by that slicer. */
+  template: Config;
+}
+
+/** The slicer a converted project is meant for, by the name users know. */
+export const slicerName = (printer: PrinterBundle) => printer.slicer?.name ?? 'Creality Print';
 
 /** The Creality Print build the template project was saved with. */
 export interface AppInfo {
@@ -51,6 +74,12 @@ export type OverflowPolicy = 'stop' | 'merge' | 'keep';
 /** Which filament line a source filament is mapped onto when both exist. */
 export type FilamentFamily = 'generic' | 'hyper';
 
+/**
+ * Where a filament's temperatures, fans and cooling come from: the target printer's preset
+ * for the material, or the creator's project, which was tuned on another printer.
+ */
+export type FilamentValues = 'preset' | 'creator';
+
 export interface ConvertOptions {
   nozzle?: Nozzle;
   /** Filaments the printer can hold at once; one CFS holds four. */
@@ -59,6 +88,8 @@ export interface ConvertOptions {
   bedType?: string;
   overflow?: OverflowPolicy;
   filamentFamily?: FilamentFamily;
+  /** 'preset' (default) or 'creator'; see FilamentValues. */
+  filamentValues?: FilamentValues;
   /**
    * The slot limit applies to one print, i.e. one plate. When true (default), a
    * project with many filaments is fine as long as no single plate needs too many.

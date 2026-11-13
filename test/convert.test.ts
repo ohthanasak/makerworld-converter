@@ -7,6 +7,7 @@ import {
   analyze as analyzeFor,
   catalog,
   convert as convertFor,
+  first,
   outputFileName,
   type Config,
   type ConvertOptions,
@@ -474,5 +475,93 @@ describe.skipIf(!existsSync(join(samples, 'makerworld')))('MakerWorld samples', 
     expect(settings.enable_support).toBe('1');
     expect(settings.support_type).toBe('tree(auto)');
     expect(settings.layer_height).toBe('0.26');
+  });
+});
+
+describe("a filament's temperatures, fans and cooling", () => {
+  const creatorValues: Config = {
+    nozzle_temperature: COLOURS.map(() => '205'),
+    fan_max_speed: COLOURS.map((_, i) => (i === 0 ? 'nil' : '60')),
+    filament_max_volumetric_speed: COLOURS.map(() => '99'),
+  };
+  const preset = i7.filaments['Generic PLA @SPARKX i7 0.4 nozzle']!;
+
+  it("come from the printer's preset by default", () => {
+    const settings = settingsOf(convert(syntheticProject(creatorValues), { overflow: 'merge' }).data);
+    expect(settings.nozzle_temperature).toEqual(Array(4).fill(first(preset.nozzle_temperature)));
+    expect((settings.different_settings_to_system as string[]).slice(1, 5)).toEqual(['', '', '', '']);
+  });
+
+  it("can come from the creator's project, listed so the slicer keeps them", () => {
+    const settings = settingsOf(convert(syntheticProject(creatorValues), { overflow: 'merge', filamentValues: 'creator' }).data);
+    expect(settings.nozzle_temperature).toEqual(Array(4).fill('205'));
+    // "nil" is no value of the creator's own, so the first filament keeps the preset's.
+    expect((settings.fan_max_speed as string[])[0]).toBe(first(preset.fan_max_speed));
+    expect((settings.fan_max_speed as string[])[1]).toBe('60');
+    // A flow limit belongs to the hotend and stays the preset's.
+    expect(settings.filament_max_volumetric_speed).toEqual(Array(4).fill(first(preset.filament_max_volumetric_speed)));
+    const listed = (settings.different_settings_to_system as string[])[2]!.split(';');
+    expect(listed).toContain('nozzle_temperature');
+    expect(listed).toContain('fan_max_speed');
+  });
+
+  it('takes the standard nozzle entry when the project keeps them per nozzle type', () => {
+    const perNozzle: Config = {
+      filament_self_index: COLOURS.flatMap((_, i) => [String(i + 1), String(i + 1)]),
+      filament_extruder_variant: COLOURS.flatMap(() => ['Direct Drive High Flow', 'Direct Drive Standard']),
+      nozzle_temperature: COLOURS.flatMap(() => ['260', '215']),
+    };
+    const settings = settingsOf(convert(syntheticProject(perNozzle), { overflow: 'merge', filamentValues: 'creator' }).data);
+    expect(settings.nozzle_temperature).toEqual(Array(4).fill('215'));
+  });
+});
+
+describe.skipIf(!existsSync(join(__dirname, '..', 'src', 'assets', 'printers', 'snapmaker-u1.json')))('converting for the Snapmaker U1', () => {
+  const u1 = loadPrinter('snapmaker-u1');
+  const { data, report } = convertFor(syntheticProject(), u1, { overflow: 'merge' });
+  const settings = settingsOf(data);
+
+  it('is marked as a Snapmaker Orca project, without Creality Print metadata', () => {
+    expect(textOf(data, '3D/3dmodel.model')).toContain(`<metadata name="Application">${u1.slicer!.application}</metadata>`);
+    expect(u1.slicer!.application).toMatch(/^Snapmaker_Orca-/);
+    expect(unpack(data)['Metadata/creality.config']).toBeUndefined();
+    expect(textOf(data, 'Metadata/slice_info.config')).toContain('X-SM-Client-Type');
+  });
+
+  it('uses the U1 presets and its four toolheads', () => {
+    expect(settings.printer_settings_id).toBe('Snapmaker U1 (0.4 nozzle)');
+    expect(settings.print_settings_id).toBe('0.20mm Standard @Snapmaker U1 (0.4 nozzle)');
+    expect(report.filaments.target).toHaveLength(4);
+    for (const name of settings.filament_settings_id as string[]) expect(u1.filaments[name]).toBeDefined();
+    expect(settings.nozzle_temperature).toHaveLength(4);
+    expect(settings.nozzle_diameter).toEqual(['0.4', '0.4', '0.4', '0.4']);
+  });
+
+  it('leaves out what only Creality Print writes, and takes the G-code from Snapmaker Orca', () => {
+    expect(settings.filament_map).toBeUndefined();
+    expect(settings.filament_self_index).toBeUndefined();
+    expect(settings.machine_start_gcode).toBe(first(u1.machines['Snapmaker U1 (0.4 nozzle)']!.machine_start_gcode));
+    // The template was saved by Snapmaker Orca itself, so its G-code is the form a project holds.
+    expect(settings.machine_start_gcode).toBe(u1.slicer!.template.machine_start_gcode);
+  });
+});
+
+describe.skipIf(!existsSync(join(__dirname, '..', 'src', 'assets', 'printers', 'snapmaker-u1.json')))('a U1 project with fewer filaments than toolheads', () => {
+  const u1 = loadPrinter('snapmaker-u1');
+  const { data, report } = convertFor(syntheticProject(), u1, { overflow: 'merge', slots: 2 });
+  const settings = settingsOf(data);
+
+  it('lists a filament for every toolhead, so Snapmaker Orca 2.4.1 finds no nameless preset', () => {
+    expect(report.filaments.target).toHaveLength(2);
+    const names = settings.filament_settings_id as string[];
+    expect(names).toHaveLength(4);
+    expect(names[2]).toBe(names[1]);
+    expect(names[3]).toBe(names[1]);
+    expect(settings.filament_colour).toHaveLength(4);
+    expect(settings.filament_diameter).toHaveLength(4);
+    expect(settings.nozzle_temperature).toHaveLength(4);
+    expect(settings.flush_volumes_matrix).toHaveLength(16);
+    expect(settings.flush_volumes_vector).toHaveLength(8);
+    expect(settings.different_settings_to_system).toHaveLength(6);
   });
 });

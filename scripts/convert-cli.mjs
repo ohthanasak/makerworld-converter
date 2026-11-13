@@ -19,6 +19,7 @@ for (let i = 0; i < args.length; i++) {
   const arg = args[i];
   if (arg === '--overflow') options.overflow = args[++i];
   else if (arg === '--family') options.filamentFamily = args[++i];
+  else if (arg === '--filament-values') options.filamentValues = args[++i];
   else if (arg === '--nozzle') options.nozzle = args[++i];
   else if (arg === '--out') outDir = args[++i];
   else if (arg === '--printer') printerId = args[++i];

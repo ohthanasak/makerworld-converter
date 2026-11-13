@@ -1,4 +1,4 @@
-import type { FilamentFamily, Nozzle, OverflowPolicy } from '../core/types';
+import type { FilamentFamily, FilamentValues, Nozzle, OverflowPolicy } from '../core/types';
 
 export interface Settings {
   /** Id of the target printer, as listed in the printer catalog. */
@@ -9,6 +9,8 @@ export interface Settings {
   /** 'default' takes the printer's own default plate; otherwise the slicer's name for a plate. */
   bedType: string;
   filamentFamily: FilamentFamily;
+  /** Temperatures, fans and cooling from the printer's preset or from the creator's project. */
+  filamentValues: FilamentValues;
   /** 'ask' shows the choice every time one print needs more filaments than there are slots. */
   overflow: OverflowPolicy | 'ask';
   /**
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: Settings = {
   slots: 4,
   bedType: 'default',
   filamentFamily: 'generic',
+  filamentValues: 'preset',
   overflow: 'ask',
   overflowScope: 'plate',
   language: 'auto',

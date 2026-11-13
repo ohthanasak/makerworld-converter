@@ -199,13 +199,20 @@
           </label>
         </section>
 
-        <section class="card" data-creality-only>
+        <section class="card">
           <h2 class="eyebrow" data-i18n="options.group.conversion"></h2>
-          <label class="field">
+          <label class="field" data-creality-only>
             <span data-i18n="options.family"></span>
             <select id="filamentFamily">
               <option value="generic" data-i18n="options.family.generic"></option>
               <option value="hyper" data-i18n="options.family.hyper"></option>
+            </select>
+          </label>
+          <label class="field">
+            <span data-i18n="options.filamentValues"></span>
+            <select id="filamentValues">
+              <option value="preset" data-i18n="options.filamentValues.preset"></option>
+              <option value="creator" data-i18n="options.filamentValues.creator"></option>
             </select>
           </label>
           <label class="field">

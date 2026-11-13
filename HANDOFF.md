@@ -1,12 +1,12 @@
 # Handoff
 
-MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 13 พฤศจิกายน 2026 (เวอร์ชัน 0.2.0) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
+MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 13 พฤศจิกายน 2026 (เวอร์ชัน 0.3.0 ระหว่างทำ ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
 
 ## โปรเจกต์นี้คืออะไร
 
 Chrome extension ที่แปลง print profile จาก MakerWorld (ไฟล์ 3MF ของ Bambu Studio) ให้เป็น project ของ Creality Print สำหรับ SPARKX i7, SPARKX i8, K2, K2 Pro, K2 Plus, K2 SE และ K3 และเป็น project ของ Snapmaker Orca สำหรับ Snapmaker U1 เจ้าของใช้ SPARKX i7 กับ Creality Print 7.3 และ Snapmaker U1 และตั้งใจใช้เองก่อน แล้วเผยแพร่ฟรีภายหลัง
 
-เส้นทาง U1 ไม่ได้ใช้ `src/core` แต่เรียก engine ของ [makerworld-to-snapmaker-u1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) v1.9.0 ที่คัดลอกมาโดยไม่แก้ไว้ใน `vendor/` เจ้าของอนุญาตให้ใช้โค้ดนี้เมื่อ 3 พฤศจิกายน 2026
+ตั้งแต่ 0.3.0 เส้นทาง U1 ใช้ `src/core` เหมือนเครื่อง Creality (preset จาก Snapmaker Orca ที่ติดตั้ง) ข้อความต่อจากนี้เกี่ยวกับ engine เดิมซึ่งยังอยู่ใน repo แต่ไม่ถูกเรียกแล้ว: ก่อนหน้านี้เส้นทาง U1 เรียก engine ของ [makerworld-to-snapmaker-u1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) v1.9.0 ที่คัดลอกมาโดยไม่แก้ไว้ใน `vendor/` เจ้าของอนุญาตให้ใช้โค้ดนี้เมื่อ 3 พฤศจิกายน 2026
 
 ## สถานะปัจจุบัน
 
@@ -18,6 +18,7 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 - U1 (ตรวจด้วย CLI ของ Snapmaker Orca และ Chromium บนหน้า settings ที่ใช้ stub): ไฟล์ Bambu 6 ไฟล์และไฟล์ Orca ของเครื่องอื่น 2 ไฟล์ที่สร้างเพื่อทดสอบ slice ได้ครบทุก plate กับหัวฉีดทั้ง 4 ขนาด (32 ชุด) ส่วนไฟล์ U1 จริง 6 ไฟล์ออกมาตรงกับต้นฉบับทุกไบต์และ slice ได้ครบ
 - U1 กับไฟล์ต้นฉบับจริงของ Adjustable Desk Stabilizer (CLI หัว 0.4): slice ครบ 6 plate รวมราว 9 ชม. 6 นาที เทียบกับ 8.2 ชม. บน MakerWorld, G-code ใช้ PLA 220°C/ฐาน 55°C และ TPU 240°C/ฐาน 35°C ตามต้นฉบับ, ไม่มี `M142` ไฟล์จริงอีก 6 ไฟล์ slice ผ่านเช่นกัน และ `Profile+-+128mm` ผ่านกับหัว 0.2, 0.6, 0.8
 - U1 พิมพ์จริงแล้ว 1 งาน: angry santa หลายสี plate เดียว 4 ชิ้น ใช้ 5 filament (2 เส้นสีเดียวกัน `#E2DEDB`) เจ้าของแปลงจากปุ่มบนหน้า MakerWorld แล้วแก้ใน Snapmaker Orca 2.4.1 ก่อนพิมพ์ (เปลี่ยน filament เป็น `Snapmaker PLA SnapSpeed @U1`/`Snapmaker PLA Matte @U1` และเปิด support) ผลพิมพ์ดี (11 พฤศจิกายน 2026) ไฟล์ที่พิมพ์อยู่ที่ `D:\3D Print\Snapmaker\angry santa-U1.3mf` ไม่มีต้นฉบับจาก MakerWorld ในเครื่อง ต้นฉบับใช้เกิน 4 สี เจ้าของจึงเปลี่ยนสีหัวเข็มขัดเป็นสีขาวเองให้เหลือ 4 สี (เส้นที่ 4 จึงเป็น `#E2DEDB` ซ้ำกับเส้นที่ 3) คำเตือน "plate เดียวใช้เกิน 4 สี" (`tooManyOnPlate`) จึงถูกต้อง แต่เส้นทาง U1 ยังไม่มีตัวเลือกรวมสีที่ใกล้กันแบบเครื่อง Creality ผู้ใช้ต้องรวมสีเองใน Snapmaker Orca
+- U1 กับ converter ของเราเอง (`src/core`, รุ่น 0.3.0 ที่ยังไม่ commit): เจ้าของแปลง bladeholder-hex จากปุ่มบนหน้า MakerWorld เปิดใน Snapmaker Orca 2.4.1 เปลี่ยน filament ของหัวที่ 1 เป็น `Generic PETG` และเปิด support แล้วพิมพ์บน U1 ได้ดี (13 พฤศจิกายน 2026) ไฟล์ที่ได้จากปุ่มเป็นของ core จริง (header `X-SM-Client-Type`, 4 หัวเป็น `Generic PLA`, `different_settings_to_system` ว่าง) ไฟล์ทั้งสองอยู่ใน `D:\3D Print\Snapmaker\test\` ไฟล์ที่ save จากหน้าต่างมีแค่ `enable_support` ในรายการที่ต่างจาก preset
 - ปุ่มบนหน้า MakerWorld: ปุ่มแปลงอยู่ใต้แถบ Download ของหน้า Pikachu (model 3078515) ไม่หายไปเมื่อ comment โหลดเสร็จ และรายการเลือกรุ่นข้างปุ่มเฟืองใช้ได้ เจ้าของยืนยันบนหน้าจริงที่ login แล้ว (13 พฤศจิกายน 2026)
 - ชุดทดสอบ 199 รายการผ่าน รวมการเทียบกับไฟล์ที่ Creality Print แปลงเอง: ค่าตั้ง 660 key ตรงกันหมด ยกเว้น 3 key ที่ตั้งใจให้ต่าง
 - เจ้าของทดลองพิมพ์ไฟล์ที่แปลงแล้วกับ SPARKX i7 หลายไฟล์แล้ว (พฤศจิกายน 2026) ยังไม่ได้บันทึกว่าไฟล์ไหนและผลเป็นอย่างไร เจ้าของจะพิมพ์ทดสอบอีกครั้งเมื่อแอปเป็นรุ่นสุดท้าย

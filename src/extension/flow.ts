@@ -4,6 +4,7 @@ import {
   catalog,
   convert,
   outputFileName,
+  slicerName,
   unchangedFileName,
   type Analysis,
   type ConversionReport,
@@ -12,15 +13,18 @@ import {
 } from '../core/convert';
 import type { DownloadReply, ToBackground } from './messages';
 import { loadSettings } from './storage';
-import { U1_PRINTER, convertForU1, isU1, type U1Machine, type U1Report } from './u1';
+import { U1_PRINTER, isU1, keepNativeU1, type U1Report } from './u1';
 
 interface ConvertedFile {
   data: Uint8Array;
   fileName: string;
   printerName: string;
+  /** Where the file is opened, e.g. "Creality Print". */
+  slicerName: string;
 }
 
-export type Converted = ConvertedFile & ({ engine: 'creality'; report: ConversionReport } | { engine: 'u1'; report: U1Report });
+/** 'core' converted the project; 'u1' is a project already made for the U1, saved unchanged. */
+export type Converted = ConvertedFile & ({ engine: 'core'; report: ConversionReport } | { engine: 'u1'; report: U1Report });
 
 /** Every printer offered in the settings. */
 export const printers = [...catalog.printers, U1_PRINTER];
@@ -32,7 +36,7 @@ const bundles = new Map<string, Promise<PrinterBundle>>();
 
 /** Presets of one printer; each is a separate file so only the chosen one is loaded. */
 export function loadPrinter(id: string): Promise<PrinterBundle> {
-  const known = catalog.printers.some((p) => p.id === id) ? id : catalog.printers[0]!.id;
+  const known = printers.some((p) => p.id === id) ? id : catalog.printers[0]!.id;
   let bundle = bundles.get(known);
   if (!bundle) {
     bundle = fetch(chrome.runtime.getURL(`printers/${known}.json`)).then((response) => response.json() as Promise<PrinterBundle>);
@@ -40,8 +44,6 @@ export function loadPrinter(id: string): Promise<PrinterBundle> {
   }
   return bundle;
 }
-
-const loadU1Machine = () => fetch(chrome.runtime.getURL('assets/u1-machine.json')).then((response) => response.json() as Promise<U1Machine>);
 
 /** Display name of the printer currently selected in the settings. */
 export const printerName = (id: string) => (printers.find((p) => p.id === id) ?? printers[0]!).name;
@@ -54,17 +56,20 @@ export function nozzleFor(printerId: string, wanted: string): string {
 
 export async function convertWithPrompts(bytes: Uint8Array, sourceName: string, ask: OverflowPrompt): Promise<Converted | null> {
   const settings = await loadSettings();
-  if (isU1(settings.printer)) {
-    const { data, report } = await convertForU1(bytes, settings.nozzle, await loadU1Machine());
-    const fileName = report.unchanged ? unchangedFileName(sourceName) : outputFileName(sourceName, 'U1');
-    return { engine: 'u1', data, report, fileName, printerName: U1_PRINTER.name };
+  const u1 = isU1(settings.printer);
+  // Converting a project already made for the U1 would only lose what its maker set up.
+  const kept = u1 ? keepNativeU1(bytes, settings.nozzle) : null;
+  if (kept) {
+    return { engine: 'u1', ...kept, fileName: unchangedFileName(sourceName), printerName: U1_PRINTER.name, slicerName: 'Snapmaker Orca' };
   }
   const printer = await loadPrinter(settings.printer);
   const options = {
     nozzle: settings.nozzle,
-    slots: settings.slots,
-    ...(settings.bedType !== 'default' ? { bedType: settings.bedType } : {}),
+    // The U1 always has its four toolheads, and the plate names are Creality Print's.
+    ...(u1 ? {} : { slots: settings.slots }),
+    ...(!u1 && settings.bedType !== 'default' ? { bedType: settings.bedType } : {}),
     filamentFamily: settings.filamentFamily,
+    filamentValues: settings.filamentValues,
     countPerPlate: settings.overflowScope === 'plate',
   };
 
@@ -79,7 +84,7 @@ export async function convertWithPrompts(bytes: Uint8Array, sourceName: string, 
   }
 
   const { data, report } = convert(bytes, printer, { ...options, overflow });
-  return { engine: 'creality', data, fileName: outputFileName(sourceName, printer.suffix), printerName: printer.name, report };
+  return { engine: 'core', data, fileName: outputFileName(sourceName, printer.suffix), printerName: printer.name, slicerName: slicerName(printer), report };
 }
 
 /** Opens the settings page; content scripts have to ask the background worker to do it. */

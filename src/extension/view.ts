@@ -101,7 +101,7 @@ export function reportHtml(converted: Converted): string {
     <details><summary>${escapeHtml(summary)}</summary>
       <ul>${applied}</ul>${skipped ? `<ul class="muted">${skipped}</ul>` : ''}
     </details>
-    <p class="muted">${escapeHtml(t('report.check'))}</p>`;
+    <p class="muted">${escapeHtml(t('report.check', { slicer: converted.slicerName }))}</p>`;
 }
 
 export function overflowHtml(analysis: Analysis): string {

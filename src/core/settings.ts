@@ -5,8 +5,10 @@ import {
   type Config,
   type ConfigValue,
   type FilamentPlan,
+  type FilamentValues,
   type PrinterCatalog,
   type Target,
+  slicerName,
   worksWith,
 } from './types';
 
@@ -98,6 +100,67 @@ const mapValue = (value: ConfigValue, fn: (v: string) => string): ConfigValue =>
 
 const sameValue = (a: ConfigValue | undefined, b: ConfigValue | undefined) => JSON.stringify(a) === JSON.stringify(b);
 
+/**
+ * A filament's temperatures, fans and cooling, which the creator may keep instead of the
+ * preset's. Pressure advance and flow limits stay with the preset: they belong to the hotend.
+ */
+export const CREATOR_FILAMENT_KEYS = [
+  'nozzle_temperature',
+  'nozzle_temperature_initial_layer',
+  'chamber_temperature',
+  'cool_plate_temp',
+  'cool_plate_temp_initial_layer',
+  'eng_plate_temp',
+  'eng_plate_temp_initial_layer',
+  'hot_plate_temp',
+  'hot_plate_temp_initial_layer',
+  'textured_plate_temp',
+  'textured_plate_temp_initial_layer',
+  'textured_cool_plate_temp',
+  'textured_cool_plate_temp_initial_layer',
+  'supertack_plate_temp',
+  'supertack_plate_temp_initial_layer',
+  'fan_min_speed',
+  'fan_max_speed',
+  'fan_cooling_layer_time',
+  'full_fan_speed_layer',
+  'close_fan_the_first_x_layers',
+  'enable_overhang_bridge_fan',
+  'overhang_fan_speed',
+  'overhang_fan_threshold',
+  'internal_bridge_fan_speed',
+  'ironing_fan_speed',
+  'support_material_interface_fan_speed',
+  'additional_cooling_fan_speed',
+  'reduce_fan_stop_start_freq',
+  'slow_down_for_layer_cooling',
+  'slow_down_layer_time',
+  'slow_down_min_speed',
+  'dont_slow_down_outer_wall',
+];
+
+/**
+ * The creator's value of a per-filament setting for one source filament. Newer Bambu projects
+ * keep some lists per nozzle type, with `filament_self_index` naming each entry's filament;
+ * the standard nozzle's entry is the one meant. "nil" means the project has no value of its own.
+ */
+export function sourceFilamentValue(source: Config, key: string, slot: number): string | undefined {
+  const list = source[key];
+  if (!Array.isArray(list)) return undefined;
+  const count = [source.filament_settings_id ?? []].flat().length;
+  const owners = [source.filament_self_index ?? []].flat();
+  let index = slot - 1;
+  if (owners.length > count && list.length === owners.length) {
+    const variants = [source.filament_extruder_variant ?? []].flat();
+    const entries = owners.flatMap((owner, i) => (owner === String(slot) ? [i] : []));
+    index = entries.find((i) => variants[i] === 'Direct Drive Standard') ?? entries[0] ?? -1;
+  } else if (list.length !== count) {
+    return undefined;
+  }
+  const value = list[index];
+  return value === undefined || value === '' || value === 'nil' ? undefined : value;
+}
+
 export interface BuiltSettings {
   settings: Config;
   process: ProcessChoice;
@@ -112,6 +175,7 @@ export function buildSettings(
   template: Config,
   referenceKeys: PrinterCatalog['referenceKeys'],
   warnings: Message[],
+  filamentValues: FilamentValues = 'preset',
 ): BuiltSettings {
   const { printer, machineName, nozzle } = target;
   const machine = printer.machines[machineName];
@@ -166,7 +230,7 @@ export function buildSettings(
     const shape = template[key];
     if (sourceValue === undefined) continue;
     if (shape === undefined) {
-      skipped.push({ key, reason: message('SKIPPED_UNKNOWN') });
+      skipped.push({ key, reason: message('SKIPPED_UNKNOWN', { slicer: slicerName(printer) }) });
       continue;
     }
     // Undefined when the printer's preset leaves the setting at the slicer default.
@@ -223,8 +287,9 @@ export function buildSettings(
   out.filament_settings_id = plan.target.map((t) => t.preset);
   out.filament_ids = filamentPresets.map((p) => first(p.filament_id));
   out.filament_colour = colours;
-  out.filament_self_index = plan.target.map((t) => String(t.slot));
-  out.filament_map = plan.target.map(() => '1');
+  // Creality Print writes these; Snapmaker Orca does not, and it assigns toolheads itself.
+  if ('filament_self_index' in template) out.filament_self_index = plan.target.map((t) => String(t.slot));
+  if ('filament_map' in template) out.filament_map = plan.target.map(() => '1');
   const graph = filamentPresets[0]?.material_flow_temp_graph;
   if (graph !== undefined) out.material_flow_temp_graph = first(graph);
 
@@ -244,10 +309,51 @@ export function buildSettings(
     warnings.push(message('NOZZLE_MISMATCH', { source: sourceNozzle, target: nozzle }));
   }
 
+  // The creator's values replace the preset's; each filament lists what it changed.
+  const changedByFilament: string[][] = plan.target.map(() => []);
+  if (filamentValues === 'creator') {
+    for (const key of CREATOR_FILAMENT_KEYS) {
+      const presetValues = out[key];
+      if (!Array.isArray(presetValues) || presetValues.length !== plan.target.length) continue;
+      out[key] = presetValues.map((presetValue, i) => {
+        const own = sourceFilamentValue(source, key, plan.target[i]!.sources[0]!);
+        if (own === undefined || own === presetValue) return presetValue;
+        changedByFilament[i]!.push(key);
+        return own;
+      });
+    }
+  }
+
   // [process, one entry per filament, printer]: what differs from the system presets.
-  out.different_settings_to_system = [applied.map((a) => a.key).join(';'), ...plan.target.map(() => ''), ''];
+  // The slicer replaces any value not listed here with its preset's when it opens the project.
+  out.different_settings_to_system = [applied.map((a) => a.key).join(';'), ...changedByFilament.map((keys) => keys.join(';')), ''];
+
+  const padded = printer.slicer?.minFilaments ?? 0;
+  if (padded > count) padFilamentLists(out, count, padded, isPerFilament);
 
   return { settings: out, process, applied, skipped };
+}
+
+/**
+ * Snapmaker Orca pads a project's filament lists to its toolheads on opening, with blank names
+ * that version 2.4.1 then reports as customized presets (PresetBundle::validate_presets). Unused
+ * slots that repeat the last filament avoid that; nothing on the plates prints with them.
+ */
+function padFilamentLists(out: Config, count: number, padded: number, isPerFilament: (key: string) => boolean) {
+  const extra = padded - count;
+  for (const [key, value] of Object.entries(out)) {
+    if (Array.isArray(value) && value.length === count && isPerFilament(key)) out[key] = [...value, ...Array<string>(extra).fill(value[count - 1]!)];
+  }
+  const matrix = [out.flush_volumes_matrix ?? []].flat();
+  out.flush_volumes_matrix = Array.from({ length: padded * padded }, (_, n) => {
+    const [from, to] = [Math.floor(n / padded), n % padded];
+    if (from === to) return '0';
+    return from < count && to < count ? (matrix[from * count + to] ?? DEFAULT_FLUSH) : DEFAULT_FLUSH;
+  });
+  const vector = [out.flush_volumes_vector ?? []].flat();
+  out.flush_volumes_vector = Array.from({ length: padded * 2 }, (_, i) => vector[i] ?? vector[0] ?? DEFAULT_FLUSH);
+  const diff = [out.different_settings_to_system ?? []].flat();
+  out.different_settings_to_system = [diff[0] ?? '', ...diff.slice(1, 1 + count), ...Array<string>(extra).fill(''), diff[diff.length - 1] ?? ''];
 }
 
 // Purge volume between two filaments the source knows nothing about.

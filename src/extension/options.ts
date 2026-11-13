@@ -23,7 +23,7 @@ function applyLanguage() {
 
 // --- settings ---
 
-const fields: (keyof Settings)[] = ['language', 'printer', 'nozzle', 'slots', 'bedType', 'filamentFamily', 'overflow', 'overflowScope'];
+const fields: (keyof Settings)[] = ['language', 'printer', 'nozzle', 'slots', 'bedType', 'filamentFamily', 'filamentValues', 'overflow', 'overflowScope'];
 
 const option = (value: string, label: string) => Object.assign(document.createElement('option'), { value, textContent: label });
 

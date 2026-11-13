@@ -490,14 +490,19 @@ function engineFailureText(stage: string | undefined): string {
   }
 }
 
-export async function convertForU1(bytes: Uint8Array, nozzle: string, machine: U1Machine): Promise<{ data: Uint8Array; report: U1Report }> {
-  const usage = usageOf(bytes);
+/** A project already made for the U1, to be saved unchanged, with what the report shows; null for any other. */
+export function keepNativeU1(bytes: Uint8Array, nozzle: string): { data: Uint8Array; report: U1Report } | null {
   const native = nativeU1Settings(bytes);
-  if (native) {
-    // Here the project keeps its own nozzle, so the other one is the one in the settings.
-    const report = summarizeU1Project({ original: { settings: native }, u1: { settings: native } }, { unchanged: true, usage });
-    return { data: bytes, report: report.nozzle === nozzle ? report : { ...report, otherNozzle: nozzle } };
-  }
+  if (!native) return null;
+  // Here the project keeps its own nozzle, so the other one is the one in the settings.
+  const report = summarizeU1Project({ original: { settings: native }, u1: { settings: native } }, { unchanged: true, usage: usageOf(bytes) });
+  return { data: bytes, report: report.nozzle === nozzle ? report : { ...report, otherNozzle: nozzle } };
+}
+
+export async function convertForU1(bytes: Uint8Array, nozzle: string, machine: U1Machine): Promise<{ data: Uint8Array; report: U1Report }> {
+  const kept = keepNativeU1(bytes, nozzle);
+  if (kept) return kept;
+  const usage = usageOf(bytes);
 
   const engine = (globalThis as unknown as { convertToU1: Engine }).convertToU1;
   const printerId = `Snapmaker U1 (${nozzle} nozzle)`;

@@ -9,15 +9,15 @@ export const ENGLISH = {
   PAINT_REMAP_FAILED: 'Multi-colour painting in {file} could not be renumbered.',
   // warnings
   NO_FILAMENT_PRESET:
-    'No {printer} preset for "{type}" ({name}) on a {nozzle} mm nozzle; using {fallback}. Pick the right filament in Creality Print before slicing.',
-  KEPT_TOO_MANY: 'The project keeps {count} filaments, more than the {slots} filament slots. Reduce them in Creality Print before slicing.',
+    'No {printer} preset for "{type}" ({name}) on a {nozzle} mm nozzle; using {fallback}. Pick the right filament in {slicer} before slicing.',
+  KEPT_TOO_MANY: 'The project keeps {count} filaments, more than the {slots} filament slots. Reduce them in {slicer} before slicing.',
   MERGED_FILAMENTS: 'Merged filaments to fit the {slots} filament slots: {pairs}.',
   LAYER_HEIGHT_CLAMPED: 'Layer height changed from {from} to {to} mm: the {nozzle} mm nozzle prints {min}-{max} mm.',
   NOZZLE_UNAVAILABLE: 'The {printer} has no {wanted} mm nozzle preset; converted for {used} mm instead.',
   BED_TYPE_REPLACED: 'Build plate "{source}" replaced by the {printer} default, "{target}".',
   NOZZLE_MISMATCH: 'The profile was made for a {source} mm nozzle; converting for {target} mm. Check line widths and layer height.',
-  PART_TOO_TALL: 'A part is {height} mm tall, but the {printer} prints up to {limit} mm. Scale, cut or re-orient it in Creality Print.',
-  PARTS_OUTSIDE_BED: '{count} part(s) reach beyond the {printer} bed ({bed} mm). Move, scale or re-arrange them in Creality Print.',
+  PART_TOO_TALL: 'A part is {height} mm tall, but the {printer} prints up to {limit} mm. Scale, cut or re-orient it in {slicer}.',
+  PARTS_OUTSIDE_BED: '{count} part(s) reach beyond the {printer} bed ({bed} mm). Move, scale or re-arrange them in {slicer}.',
   SOURCE_BED_LARGER: 'The source bed ({sourceBed} mm) is larger than the {printer} bed ({targetBed} mm); check that everything fits.',
   SOURCE_TALLER: 'The source printer is taller ({source} mm) than the {printer} ({target} mm); check tall parts.',
   // notes
@@ -31,7 +31,7 @@ export const ENGLISH = {
   // remarks on a single setting
   LAYER_OUT_OF_RANGE: 'source {from} mm is outside {min}-{max} mm',
   SPEED_LIMITED: 'source {from} limited to {to}',
-  SKIPPED_UNKNOWN: 'not a Creality Print setting',
+  SKIPPED_UNKNOWN: 'not a {slicer} setting',
   SKIPPED_NOT_PROCESS: "printer or filament setting; the printer's own preset is used",
 } as const;
 

@@ -2,6 +2,7 @@ import { message, type Message } from './messages';
 import {
   ConversionError,
   first,
+  slicerName,
   worksWith,
   type Config,
   type FilamentFamily,
@@ -116,6 +117,7 @@ export function pickFilamentPreset(
       name: filament.name || '-',
       nozzle: target.nozzle,
       fallback,
+      slicer: slicerName(printer),
     }),
   };
 }
@@ -196,7 +198,7 @@ export function planFilaments(
     merges = mergeClosest(groups, slots, options.plates);
   }
   if (overflow && options.overflow === 'keep' && !options.quietKeep) {
-    warnings.push(message('KEPT_TOO_MANY', { count: groups.length, slots }));
+    warnings.push(message('KEPT_TOO_MANY', { count: groups.length, slots, slicer: slicerName(target.printer) }));
   }
 
   const slotMap: Record<number, number> = {};
