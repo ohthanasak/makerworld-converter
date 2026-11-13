@@ -46,6 +46,12 @@ const loadU1Machine = () => fetch(chrome.runtime.getURL('assets/u1-machine.json'
 /** Display name of the printer currently selected in the settings. */
 export const printerName = (id: string) => (printers.find((p) => p.id === id) ?? printers[0]!).name;
 
+/** The nozzle to use on a printer, which may not have presets for the one selected before. */
+export function nozzleFor(printerId: string, wanted: string): string {
+  const { nozzles } = printers.find((p) => p.id === printerId) ?? printers[0]!;
+  return nozzles.includes(wanted) ? wanted : nozzles.includes('0.4') ? '0.4' : nozzles[0]!;
+}
+
 export async function convertWithPrompts(bytes: Uint8Array, sourceName: string, ask: OverflowPrompt): Promise<Converted | null> {
   const settings = await loadSettings();
   if (isU1(settings.printer)) {

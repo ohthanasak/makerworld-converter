@@ -1,4 +1,4 @@
-import { convertWithPrompts, printers, saveFile } from './flow';
+import { convertWithPrompts, nozzleFor, printers, saveFile } from './flow';
 import { currentLanguage, initLanguage, t, type UiKey } from './i18n';
 import { loadSettings, saveSettings, type Settings } from './storage';
 import { isU1 } from './u1';
@@ -32,7 +32,7 @@ function fillNozzles(printerId: string, wanted: string): string {
   const printer = printers.find((p) => p.id === printerId) ?? printers[0]!;
   const select = byId<HTMLSelectElement>('nozzle');
   select.replaceChildren(...printer.nozzles.map((nozzle) => option(nozzle, `${nozzle} mm`)));
-  select.value = printer.nozzles.includes(wanted) ? wanted : printer.nozzles.includes('0.4') ? '0.4' : printer.nozzles[0]!;
+  select.value = nozzleFor(printer.id, wanted);
   return select.value;
 }
 
@@ -68,6 +68,17 @@ async function start() {
       toastTimer = window.setTimeout(() => saved.classList.remove('show'), 1400);
     });
   }
+  // The button on MakerWorld can change the printer while this page stays open.
+  chrome.storage.onChanged.addListener((changes) => {
+    const printer = byId<HTMLSelectElement>('printer');
+    if (changes.printer) {
+      printer.value = changes.printer.newValue as string;
+      showFieldsFor(printer.value);
+    }
+    if (changes.printer || changes.nozzle) {
+      fillNozzles(printer.value, (changes.nozzle?.newValue as string | undefined) ?? byId<HTMLSelectElement>('nozzle').value);
+    }
+  });
   byId<HTMLElement>('version').textContent = `v${chrome.runtime.getManifest().version}`;
   showWelcome();
 }

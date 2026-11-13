@@ -29,7 +29,7 @@ The Creality data comes from the system presets of Creality Print 7.3. The Snapm
 
 1. Open the extension's settings (it opens by itself after installing) and choose your printer, nozzle and build plate.
 2. Open a model on MakerWorld and pick a print profile.
-3. Press **Convert for &lt;your printer&gt;** under MakerWorld's own **Download 3MF** button. If asked, click **Download 3MF**; the file is converted instead of saved.
+3. Press **Convert for &lt;your printer&gt;** under MakerWorld's own **Download 3MF** button. If asked, click **Download 3MF**; the file is converted instead of saved. The list next to the button switches to another printer without opening the settings.
 4. Open the downloaded `…-<printer>.3mf` in Creality Print and check it before printing.
 
 You need to be signed in to MakerWorld, as for any download there. A 3MF you already have can be converted on the settings page by dropping it in.

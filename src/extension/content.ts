@@ -1,9 +1,9 @@
 // Adds a "Convert for <printer>" button to MakerWorld model pages, under MakerWorld's
 // own download button. The download itself goes through MakerWorld's "Download 3MF".
 import { findDownloadBar, findNativeDownload } from './download-bar';
-import { convertWithPrompts, openSettings, printerName, saveFile } from './flow';
+import { convertWithPrompts, nozzleFor, openSettings, printerName, printers, saveFile } from './flow';
 import { fileNameFromPath, modelNameFromTitle } from './names';
-import { loadSettings } from './storage';
+import { loadSettings, saveSettings } from './storage';
 import { initLanguage, t } from './i18n';
 import { CHANNEL, type FromPage, type ToPage } from './messages';
 import { BRAND_GRADIENT, STYLE, askOverflowIn, errorHtml, escapeHtml, reportHtml } from './view';
@@ -39,6 +39,11 @@ shadow.innerHTML = `
     .gear { flex: none; display: grid; place-items: center; width: 44px; padding: 0; border-radius: 999px; color: #0b63f6; border: 1px solid #cfe0fb; background: #f2f7ff; box-shadow: 0 6px 18px rgba(15, 23, 42, .18); }
     .gear svg { width: 20px; height: 20px; }
     :host([data-mode="inline"]) .gear { width: 52px; border-radius: 8px; box-shadow: none; }
+    /* The printer choice: as quiet as the settings button next to it. */
+    .printer { flex: none; max-width: 160px; padding: 0 8px 0 12px; font: inherit; font-weight: 600; cursor: pointer; border-radius: 999px; color: #0b63f6; border: 1px solid #cfe0fb; background: #f2f7ff; box-shadow: 0 6px 18px rgba(15, 23, 42, .18); }
+    .printer:hover { filter: brightness(.96); }
+    .printer[disabled] { opacity: .75; cursor: progress; }
+    :host([data-mode="inline"]) .printer { border-radius: 8px; box-shadow: none; }
     .settings-link { margin-top: 8px; padding: 0; border: 0; background: none; color: #0b63f6; font-weight: 600; text-decoration: underline; }
     .close { float: right; border: 0; padding: 0 4px; font-size: 16px; line-height: 1; color: #667085; }
   </style>
@@ -46,6 +51,7 @@ shadow.innerHTML = `
     <div class="card panel" hidden><button class="close">&times;</button><div class="body"></div></div>
     <div class="bar">
       <button class="fab"></button>
+      <select class="printer"></select>
       <button class="gear">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="3" />
@@ -65,11 +71,18 @@ shadow.addEventListener('click', (event) => {
   if ((event.target as Element | null)?.closest?.('[data-open-settings]')) openSettings();
 });
 
+const printerSelect = shadow.querySelector<HTMLSelectElement>('.printer')!;
+printerSelect.replaceChildren(
+  ...printers.map((p) => Object.assign(document.createElement('option'), { value: p.id, textContent: p.name })),
+);
+
 // The button names the printer chosen in the settings.
-let selectedPrinter = printerName('');
+let selectedPrinter = printers[0]!.id;
 
 function applyLanguage() {
-  fab.textContent = t('button.convert', { printer: selectedPrinter });
+  fab.textContent = t('button.convert', { printer: printerName(selectedPrinter) });
+  printerSelect.title = t('button.printer');
+  printerSelect.setAttribute('aria-label', t('button.printer'));
   closeButton.title = t('panel.close');
   gear.title = t('button.settings');
   gear.setAttribute('aria-label', t('button.settings'));
@@ -79,7 +92,9 @@ applyLanguage();
 void initLanguage(applyLanguage).then(applyLanguage);
 
 async function syncPrinter() {
-  selectedPrinter = printerName((await loadSettings()).printer);
+  const { printer } = await loadSettings();
+  selectedPrinter = printers.some((p) => p.id === printer) ? printer : printers[0]!.id;
+  printerSelect.value = selectedPrinter;
   applyLanguage();
 }
 void syncPrinter();
@@ -93,6 +108,18 @@ function show(html: string) {
 }
 
 const status = (text: string) => show(`<p>${escapeHtml(text)}</p>`);
+
+// Saving is enough: chrome.storage.onChanged then updates the button in every open tab.
+printerSelect.addEventListener('change', async () => {
+  try {
+    const { nozzle } = await loadSettings();
+    await saveSettings({ printer: printerSelect.value, nozzle: nozzleFor(printerSelect.value, nozzle) });
+  } catch (error) {
+    console.info('[MakerWorld Converter]', error);
+    printerSelect.value = selectedPrinter;
+    status(t('error.printerNotSaved'));
+  }
+});
 
 closeButton.addEventListener('click', () => (panel.hidden = true));
 
@@ -207,6 +234,7 @@ async function run() {
   if (busy) return;
   busy = true;
   fab.disabled = true;
+  printerSelect.disabled = true;
   // Where a slow conversion spends its time; waiting for the user's choices counts too.
   const started = performance.now();
   const logStage = (stage: string) => console.info('[MakerWorld Converter]', stage, `${Math.round(performance.now() - started)} ms`);
@@ -247,6 +275,7 @@ async function run() {
   } finally {
     toPage({ type: 'disarm' });
     fab.disabled = false;
+    printerSelect.disabled = false;
     busy = false;
   }
 }

@@ -10,6 +10,8 @@ export type LanguageSetting = Language | 'auto';
 const UI_ENGLISH = {
   'button.convert': 'Convert for {printer}',
   'button.settings': 'Settings: printer, nozzle, build plate',
+  'button.printer': 'Printer to convert for',
+  'error.printerNotSaved': 'The printer could not be changed. Refresh this page and try again.',
   'report.changeSettings': 'Wrong printer or nozzle? Change the settings',
   'welcome.title': 'Welcome! Choose your printer to get started',
   'welcome.text':
@@ -106,6 +108,8 @@ type Dictionary = Record<UiKey | MessageCode, string>;
 const THAI: Dictionary = {
   'button.convert': 'แปลงสำหรับ {printer}',
   'button.settings': 'ตั้งค่า: เครื่องพิมพ์ หัวฉีด แผ่นรองพิมพ์',
+  'button.printer': 'เครื่องพิมพ์ที่จะแปลงให้',
+  'error.printerNotSaved': 'เปลี่ยนเครื่องพิมพ์ไม่สำเร็จ กรุณา refresh หน้านี้แล้วลองใหม่',
   'report.changeSettings': 'เครื่องพิมพ์หรือหัวฉีดไม่ตรง? เปลี่ยนการตั้งค่า',
   'welcome.title': 'ยินดีต้อนรับ! เลือกเครื่องพิมพ์ของคุณเพื่อเริ่มใช้งาน',
   'welcome.text':
