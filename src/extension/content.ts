@@ -1,5 +1,6 @@
 // Adds a "Convert for <printer>" button to MakerWorld model pages, under MakerWorld's
 // own download button. The download itself goes through MakerWorld's "Download 3MF".
+import { findDownloadBar, findNativeDownload } from './download-bar';
 import { convertWithPrompts, openSettings, printerName, saveFile } from './flow';
 import { fileNameFromPath, modelNameFromTitle } from './names';
 import { loadSettings } from './storage';
@@ -133,15 +134,9 @@ function waitForCapture(): Promise<Capture> {
 
 /** Presses MakerWorld's own "Download 3MF" control if one is currently on screen. */
 function clickNativeDownload(): boolean {
-  const candidates = [...document.querySelectorAll<HTMLElement>('button, a, [role="button"], [role="menuitem"], li, span, div')].filter((el) => {
-    if (host.contains(el) || el.children.length > 2) return false;
-    const text = el.textContent?.trim() ?? '';
-    return text.length <= 40 && /\b3mf\b/i.test(text) && el.getClientRects().length > 0;
-  });
-  // The innermost match is the control itself rather than a wrapper around it.
-  const target = candidates.find((el) => !candidates.some((other) => other !== el && el.contains(other)));
+  const target = findNativeDownload(document, host);
   target?.click();
-  return target !== undefined;
+  return target !== null;
 }
 
 const isZip = (bytes: Uint8Array) => bytes[0] === 0x50 && bytes[1] === 0x4b;
@@ -212,19 +207,25 @@ async function run() {
   if (busy) return;
   busy = true;
   fab.disabled = true;
+  // Where a slow conversion spends its time; waiting for the user's choices counts too.
+  const started = performance.now();
+  const logStage = (stage: string) => console.info('[MakerWorld Converter]', stage, `${Math.round(performance.now() - started)} ms`);
   try {
     status(t('status.asking'));
     const capture = waitForCapture();
     toPage({ type: 'arm' });
     const clicked = clickNativeDownload();
+    logStage(clicked ? 'pressed Download 3MF' : 'Download 3MF not on screen');
     const hint = setTimeout(
       () => status(t('status.clickDownload')),
       clicked ? HINT_AFTER_MS : 0,
     );
     const captured = await capture.finally(() => clearTimeout(hint));
+    logStage('MakerWorld answered');
 
     status(t('status.downloading'));
     const { bytes, name } = await resolveFile(captured);
+    logStage(`file downloaded, ${bytes.length} bytes`);
 
     status(t('status.converting'));
     const result = await convertWithPrompts(bytes, name, (analysis) => {
@@ -235,7 +236,9 @@ async function run() {
       status(t('status.cancelled'));
       return;
     }
+    logStage('converted');
     await saveFile(result.data, result.fileName);
+    logStage('handed to the browser to save');
     show(reportHtml(result) + `<button class="settings-link" data-open-settings>${escapeHtml(t('report.changeSettings'))}</button>`);
   } catch (error) {
     // The panel tells the user; console.error would also flag the extension as broken in chrome://extensions.
@@ -250,26 +253,6 @@ async function run() {
 
 fab.addEventListener('click', run);
 
-// The tallest a one-line button bar gets; anything taller is a container around it.
-const MAX_BUTTON_BAR_HEIGHT = 90;
-
-/** MakerWorld's main download bar ("Download 3MF" / "Open in Bambu Studio" plus its arrow). */
-function findDownloadBar(): HTMLElement | null {
-  const labels = [...document.querySelectorAll<HTMLElement>('button, a, [role="button"], span, div')].filter((el) => {
-    if (host.contains(el) || el.children.length > 2) return false;
-    const text = el.textContent?.trim() ?? '';
-    return text.length <= 40 && /\b3mf\b|bambu studio/i.test(text) && el.getClientRects().length > 0;
-  });
-  // Responsive layouts keep hidden copies; the widest visible label is the real button.
-  const label = labels.sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
-  if (!label) return null;
-
-  // Climb to the whole bar: the widest ancestor that is still one button row high.
-  let bar = label;
-  while (bar.parentElement && bar.parentElement.getBoundingClientRect().height <= MAX_BUTTON_BAR_HEIGHT) bar = bar.parentElement;
-  return bar.getBoundingClientRect().height <= MAX_BUTTON_BAR_HEIGHT ? bar : null;
-}
-
 // MakerWorld is a single-page app that re-renders freely: keep the button on model
 // pages only, and put it back under the download bar whenever it gets displaced.
 function syncVisibility() {
@@ -278,7 +261,7 @@ function syncVisibility() {
     host.remove();
     return;
   }
-  const bar = findDownloadBar();
+  const bar = findDownloadBar(document, host);
   if (bar) {
     host.dataset.mode = 'inline';
     if (bar.nextElementSibling !== host) bar.after(host);
