@@ -8,7 +8,7 @@ A browser extension that converts MakerWorld print profiles into Creality Print 
 
 Everything runs in your browser. No file is uploaded anywhere.
 
-> **Status: early, for personal use.** Converted files have been opened in Creality Print 7.3 and test-printed on a SPARKX i7, the only printer used so far on the real MakerWorld site. Snapmaker U1 files have been sliced with the Snapmaker Orca command line but not printed. See [Known limits](#known-limits).
+> **Status: early, for personal use.** Converted files have been opened in Creality Print 7.3 and test-printed on a SPARKX i7, the only printer used so far on the real MakerWorld site. Snapmaker U1 files have been sliced with the Snapmaker Orca command line, and one multi-colour project was printed after editing it in Snapmaker Orca. See [Known limits](#known-limits).
 
 ## Supported printers
 
@@ -89,7 +89,7 @@ Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That 
 
 ## Known limits
 
-- **Printing:** converted files have been test-printed on a SPARKX i7 only. Nothing has been printed on a Snapmaker U1 yet.
+- **Printing:** converted files have been test-printed on a SPARKX i7 only. One converted project has been printed on a Snapmaker U1, after its filaments were changed in Snapmaker Orca.
 - **Filaments on the U1** use Snapmaker's generic preset for their material, keeping the creator's temperatures and cooling. Flow limits are kept only up to that preset's limit, so prints can take longer than MakerWorld shows. Pressure advance and filament G-code are not carried over, because they belong to another printer.
 - **Purge volumes** between colours are copied from the source project, where they were computed for a Bambu hotend. Recalculate them in Creality Print if colours bleed.
 - **K3** has four nozzles. Single-colour projects open correctly; multi-colour projects are untested, and filaments are not spread over the nozzles.

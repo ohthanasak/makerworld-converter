@@ -44,7 +44,7 @@ Run all three before saying a change is done.
 
 ## Be precise about what was verified
 
-Only the SPARKX i7 has been used end to end. The owner has test-printed several converted files on it; see `HANDOFF.md` for what is recorded about the result. When reporting, separate what the tests show from what was seen in Creality Print or on MakerWorld, and from what is still an assumption. Other printers pass the tests but have mostly not been opened in Creality Print. The Snapmaker U1 path has been sliced with the Snapmaker Orca command line; the owner has used it once from the MakerWorld page and opened the result in the Snapmaker Orca window. It has not been printed.
+Only the SPARKX i7 has been used end to end. The owner has test-printed several converted files on it; see `HANDOFF.md` for what is recorded about the result. When reporting, separate what the tests show from what was seen in Creality Print or on MakerWorld, and from what is still an assumption. Other printers pass the tests but have mostly not been opened in Creality Print. The Snapmaker U1 path has been sliced with the Snapmaker Orca command line; the owner has used it once from the MakerWorld page and opened the result in the Snapmaker Orca window. One converted project has been printed on it, after the owner changed its filaments and turned on supports in Snapmaker Orca.
 
 ## Git
 
