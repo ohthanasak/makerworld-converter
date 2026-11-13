@@ -21,7 +21,11 @@ await build({
   logLevel: 'info',
 });
 
-for (const file of ['manifest.json', 'options.html']) cpSync(join(source, file), join(out, file));
+// package.json holds the one version number; Chrome reads it from the manifest.
+const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const { manifest_version, name, ...rest } = JSON.parse(readFileSync(join(source, 'manifest.json'), 'utf8'));
+writeFileSync(join(out, 'manifest.json'), `${JSON.stringify({ manifest_version, name, version, ...rest }, null, 2)}\n`);
+cpSync(join(source, 'options.html'), join(out, 'options.html'));
 cpSync(join(source, 'assets'), join(out, 'assets'), { recursive: true });
 cpSync(join(source, '_locales'), join(out, '_locales'), { recursive: true });
 cpSync(join(root, 'src/assets/u1-machine.json'), join(out, 'assets/u1-machine.json'));

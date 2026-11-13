@@ -1,6 +1,6 @@
 {
   "name": "makerworld-converter",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Convert MakerWorld print profiles into native Creality Print and Snapmaker Orca projects, in the browser.",
   "type": "module",
