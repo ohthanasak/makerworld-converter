@@ -12,6 +12,7 @@ import {
   type PrinterBundle,
 } from '../core/convert';
 import type { DownloadReply, ToBackground } from './messages';
+import { t } from './i18n';
 import { loadSettings } from './storage';
 import { U1_PRINTER, isU1, keepNativeU1, type U1Report } from './u1';
 
@@ -28,6 +29,13 @@ export type Converted = ConvertedFile & ({ engine: 'core'; report: ConversionRep
 
 /** Every printer offered in the settings. */
 export const printers = [...catalog.printers, U1_PRINTER];
+
+/** Printers whose converted files have been opened in their slicer and printed; see HANDOFF.md. */
+export const TESTED_PRINTERS: ReadonlySet<string> = new Set(['sparkx-i7', U1_PRINTER.id]);
+
+/** A printer's name as the lists show it, saying so when it has not been tested. */
+export const printerLabel = (printer: { id: string; name: string }) =>
+  TESTED_PRINTERS.has(printer.id) ? printer.name : t('printer.untested', { name: printer.name });
 
 /** Asks the user what to do with a project that needs too many filaments; null cancels. */
 export type OverflowPrompt = (analysis: Analysis) => Promise<OverflowPolicy | null>;

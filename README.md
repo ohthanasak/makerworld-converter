@@ -8,7 +8,7 @@ A browser extension that converts MakerWorld print profiles into Creality Print 
 
 Everything runs in your browser. No file is uploaded anywhere.
 
-> **Status: early, for personal use.** Converted files have been opened in Creality Print 7.3 and test-printed on a SPARKX i7, the only printer used so far on the real MakerWorld site. Snapmaker U1 files have been sliced with the Snapmaker Orca command line, and one multi-colour project was printed after editing it in Snapmaker Orca. See [Known limits](#known-limits).
+> **Status: early.** Converted files have been opened in Creality Print 7.3 and test-printed on a SPARKX i7, and opened in Snapmaker Orca 2.4 and printed on a Snapmaker U1. The other printers are marked "not tested yet" in the extension. See [Known limits](#known-limits).
 
 ## Supported printers
 
@@ -23,7 +23,7 @@ Everything runs in your browser. No file is uploaded anywhere.
 | K3 | 260 x 260 x 260 | 0.4 |
 | Snapmaker U1 | 270 x 270 x 270 | 0.2 / 0.4 / 0.6 / 0.8 |
 
-The Creality data comes from the system presets of Creality Print 7.3. The Snapmaker U1 uses the same converter, with the presets of Snapmaker Orca 2.4. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
+The Creality data comes from the system presets of Creality Print 7.3.3. The Snapmaker U1 uses the same converter, with the presets of Snapmaker Orca 2.4.2. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
 
 ## How to use it
 
@@ -88,7 +88,7 @@ Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That 
 
 ## Known limits
 
-- **Printing:** converted files have been test-printed on a SPARKX i7 only. One converted project has been printed on a Snapmaker U1, after its filaments were changed in Snapmaker Orca.
+- **Printing:** converted files have been test-printed on a SPARKX i7 and a Snapmaker U1. The extension marks every other printer "not tested yet".
 - **Filaments on the U1** use Snapmaker's generic preset for their material, keeping the creator's temperatures and cooling. Flow limits are kept only up to that preset's limit, so prints can take longer than MakerWorld shows. Pressure advance and filament G-code are not carried over, because they belong to another printer.
 - **Purge volumes** between colours are copied from the source project, where they were computed for a Bambu hotend. Recalculate them in Creality Print if colours bleed.
 - **K3** has four nozzles. Single-colour projects open correctly; multi-colour projects are untested, and filaments are not spread over the nozzles.
@@ -105,7 +105,11 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the software and data t
 
 ## License
 
-Not chosen yet. Until a license is added, the usual copyright rules apply. Note that `src/assets/` is derived from Creality Print's profiles, which are AGPL-3.0, as are the Snapmaker Orca presets in `src/assets/printers/snapmaker-u1.json`; see the notices file.
+[GNU Affero General Public License v3.0](LICENSE). The presets in `src/assets/` are derived from Creality Print's and Snapmaker Orca's profiles, which are AGPL-3.0 as well; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Privacy
+
+The extension collects no data; see [PRIVACY.md](PRIVACY.md). The Chrome Web Store listing text is in [docs/chrome-web-store.md](docs/chrome-web-store.md).
 
 ## Disclaimer
 

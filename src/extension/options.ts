@@ -1,4 +1,4 @@
-import { convertWithPrompts, nozzleFor, printers, saveFile } from './flow';
+import { convertWithPrompts, nozzleFor, printerLabel, printers, saveFile } from './flow';
 import { currentLanguage, initLanguage, t, type UiKey } from './i18n';
 import { loadSettings, saveSettings, type Settings } from './storage';
 import { isU1 } from './u1';
@@ -19,6 +19,8 @@ function applyLanguage() {
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
     element.textContent = t(element.dataset.i18n as UiKey);
   });
+  const printerOptions = byId<HTMLSelectElement>('printer').options;
+  printers.forEach((p, i) => printerOptions[i] && (printerOptions[i].textContent = printerLabel(p)));
 }
 
 // --- settings ---
@@ -47,7 +49,7 @@ async function start() {
   await initLanguage(applyLanguage);
   applyLanguage();
   const settings = await loadSettings();
-  byId<HTMLSelectElement>('printer').replaceChildren(...printers.map((p) => option(p.id, p.name)));
+  byId<HTMLSelectElement>('printer').replaceChildren(...printers.map((p) => option(p.id, printerLabel(p))));
   fillNozzles(settings.printer, settings.nozzle);
   showFieldsFor(settings.printer);
 

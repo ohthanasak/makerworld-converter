@@ -1,6 +1,6 @@
 # Handoff
 
-MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 5 ธันวาคม 2026 (เวอร์ชัน 0.3.1 ปล่อยเมื่อ 5 ธันวาคม 2026 ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
+MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 5 ธันวาคม 2026 (เวอร์ชัน 0.4.0 ระหว่างทำ ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
 
 ## โปรเจกต์นี้คืออะไร
 
@@ -59,10 +59,13 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 
 ## ก่อนเผยแพร่
 
-- **License ยังไม่ได้เลือก** ไฟล์ใน `src/assets/` สร้างจาก preset ของ Creality Print (AGPL-3.0) จึงต้องเลือก license ที่เข้ากันได้ ทางเลือกคือใช้ AGPL-3.0 ทั้งโปรเจกต์ หรือเลิกแนบ preset แล้วให้ผู้ใช้ import จาก Creality Print ในเครื่องตัวเอง
-- **ห้ามเอา `3mf-files/` ขึ้น repo สาธารณะ** เป็นโมเดลของผู้สร้างบน MakerWorld ตอนนี้ถูก ignore ไว้แล้ว
-- `"private": true` ใน `package.json` และ repo บน GitHub เป็น private
-- ยังไม่มีหน้า Chrome Web Store, นโยบายความเป็นส่วนตัว และภาพหน้าจอสำหรับ README
+- **License: AGPL-3.0** ทั้งโปรเจกต์ (เจ้าของเลือกเมื่อ 5 ธันวาคม 2026) เพราะ preset ใน `src/assets/` มาจาก Creality Print และ Snapmaker Orca ซึ่งเป็น AGPL-3.0
+- **ห้ามเอา `3mf-files/` ขึ้น repo** เป็นโมเดลของผู้สร้างบน MakerWorld ตอนนี้ถูก ignore ไว้แล้ว
+- `"private": true` ใน `package.json` มีไว้กันไม่ให้ publish ขึ้น npm เท่านั้น ไม่เกี่ยวกับ repo
+- ข้อความสำหรับ Chrome Web Store อยู่ใน `docs/chrome-web-store.md` นโยบายความเป็นส่วนตัวอยู่ใน `PRIVACY.md`
+- ยังไม่มี: บัญชีนักพัฒนา, ภาพหน้าจอและภาพ promo (เจ้าของต้องถ่ายตอน login MakerWorld)
+- ชื่อ "MakerWorld Converter" มีคำว่า MakerWorld ซึ่งเป็นเครื่องหมายการค้าของ Bambu Lab store อาจปฏิเสธได้ เจ้าของยังไม่ได้ตัดสินใจเปลี่ยนชื่อ
+- เครื่องที่ยังไม่ได้ทดสอบมีป้าย "ยังไม่ได้ทดสอบ" ในรายการ (`TESTED_PRINTERS` ใน `src/extension/flow.ts`)
 
 ## โครงสร้างโค้ด
 

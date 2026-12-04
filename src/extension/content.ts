@@ -1,7 +1,7 @@
 // Adds a "Convert for <printer>" button to MakerWorld model pages, under MakerWorld's
 // own download button. The download itself goes through MakerWorld's "Download 3MF".
 import { findDownloadBar, findNativeDownload } from './download-bar';
-import { convertWithPrompts, nozzleFor, openSettings, printerName, printers, saveFile } from './flow';
+import { convertWithPrompts, nozzleFor, openSettings, printerLabel, printerName, printers, saveFile } from './flow';
 import { fileNameFromPath, modelIdFromPath, modelNameFromTitle } from './names';
 import { loadSettings, saveSettings } from './storage';
 import { initLanguage, t } from './i18n';
@@ -72,15 +72,14 @@ shadow.addEventListener('click', (event) => {
 });
 
 const printerSelect = shadow.querySelector<HTMLSelectElement>('.printer')!;
-printerSelect.replaceChildren(
-  ...printers.map((p) => Object.assign(document.createElement('option'), { value: p.id, textContent: p.name })),
-);
+printerSelect.replaceChildren(...printers.map((p) => Object.assign(document.createElement('option'), { value: p.id })));
 
 // The button names the printer chosen in the settings.
 let selectedPrinter = printers[0]!.id;
 
 function applyLanguage() {
   fab.textContent = t('button.convert', { printer: printerName(selectedPrinter) });
+  printers.forEach((p, i) => (printerSelect.options[i]!.textContent = printerLabel(p)));
   printerSelect.title = t('button.printer');
   printerSelect.setAttribute('aria-label', t('button.printer'));
   closeButton.title = t('panel.close');

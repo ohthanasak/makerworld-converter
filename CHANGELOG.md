@@ -2,6 +2,11 @@
 
 The version lives in `package.json`; `npm run build` writes it into the extension's manifest. While the version starts with 0, the middle number goes up for new features or printers and the last number for fixes only.
 
+## 0.4.0 (in progress, not released)
+
+- **Printers not tested yet are labelled** in the printer lists ("not tested yet"), so it is clear that only the SPARKX i7 and the Snapmaker U1 have been checked in their slicer and printed.
+- **Licensed under the GNU AGPL-3.0**, as the presets it ships require. Privacy policy in `PRIVACY.md`; Chrome Web Store listing text in `docs/chrome-web-store.md`.
+
 ## 0.3.1 (5 December 2026)
 
 - **Snapmaker U1 presets from Snapmaker Orca 2.4.2** (profiles 02.03.09.00): filaments use the presets made for the chosen nozzle, such as "Generic PLA @U1 0.4 nozzle", and the machine G-code and process values are the new ones.
