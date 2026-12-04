@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "presets": "node scripts/build-presets.mjs",
-    "presets:u1": "node scripts/build-u1-presets.mjs",
     "icons": "node scripts/build-icons.mjs",
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",

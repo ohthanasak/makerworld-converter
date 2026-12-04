@@ -2,7 +2,7 @@
 // comes out of a 3MF (names, values) is escaped before it reaches innerHTML.
 import type { Analysis, OverflowPolicy } from '../core/convert';
 import type { Converted } from './flow';
-import { errorText, t, tm, u1ActionText, u1WarningText } from './i18n';
+import { errorText, t, tm } from './i18n';
 import type { U1Report } from './u1';
 
 export const escapeHtml = (text: unknown) =>
@@ -45,29 +45,18 @@ function u1ReportHtml(report: U1Report, fileName: string, printerName: string): 
     .join('');
   const warnings = [
     ...(report.tooManyOnPlate ? [t('report.u1TooManyFilaments', { count: report.tooManyOnPlate })] : []),
-    ...(report.otherNozzle
-      ? [
-          report.unchanged
-            ? t('report.u1NozzleKept', { project: report.nozzle, selected: report.otherNozzle })
-            : t('report.u1NozzleChanged', { project: report.otherNozzle, selected: report.nozzle }),
-        ]
-      : []),
-    ...(report.layerClamped ? [t('report.u1LayerClamped', { ...report.layerClamped, nozzle: report.nozzle })] : []),
-    ...report.warnings.map(u1WarningText),
+    ...(report.otherNozzle ? [t('report.u1NozzleKept', { project: report.nozzle, selected: report.otherNozzle })] : []),
   ]
     .map((w) => `<div class="warn">${escapeHtml(w)}</div>`)
     .join('');
-  const actions = report.actions.map((a) => `<li>${escapeHtml(u1ActionText(a))}</li>`).join('');
-  const title = report.unchanged ? t('report.u1UnchangedTitle', { printer: printerName }) : t('report.title', { printer: printerName });
   return `
-    <h3>${escapeHtml(title)}</h3>
+    <h3>${escapeHtml(t('report.u1UnchangedTitle', { printer: printerName }))}</h3>
     <p class="muted">${escapeHtml(fileName)}</p>
-    ${report.unchanged ? `<div class="note">${escapeHtml(t('report.u1Unchanged'))}</div>` : ''}
-    <p>${report.unchanged ? '' : `${escapeHtml(report.sourceProcess)} &rarr; `}<b>${escapeHtml(shortPreset(report.targetProcess))}</b>
+    <div class="note">${escapeHtml(t('report.u1Unchanged'))}</div>
+    <p><b>${escapeHtml(shortPreset(report.process))}</b>
       <span class="muted">(${escapeHtml(t('report.u1Nozzle', { nozzle: report.nozzle }))})</span></p>
     ${filaments}
     ${warnings}
-    ${actions ? `<details><summary>${escapeHtml(t('report.u1Actions', { count: report.actions.length }))}</summary><ul>${actions}</ul></details>` : ''}
     <p class="muted">${escapeHtml(t('report.u1Check'))}</p>`;
 }
 

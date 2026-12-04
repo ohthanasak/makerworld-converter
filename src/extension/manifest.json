@@ -35,13 +35,13 @@
     },
     {
       "matches": ["https://makerworld.com/*", "https://makerworld.com.cn/*"],
-      "js": ["u1-engine.js", "content.js"],
+      "js": ["content.js"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["printers/*.json", "assets/profiles/*.json", "assets/u1-machine.json"],
+      "resources": ["printers/*.json"],
       "matches": ["https://makerworld.com/*", "https://makerworld.com.cn/*"]
     }
   ]

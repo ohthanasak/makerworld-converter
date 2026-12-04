@@ -23,7 +23,7 @@ Everything runs in your browser. No file is uploaded anywhere.
 | K3 | 260 x 260 x 260 | 0.4 |
 | Snapmaker U1 | 270 x 270 x 270 | 0.2 / 0.4 / 0.6 / 0.8 |
 
-The Creality data comes from the system presets of Creality Print 7.3. The Snapmaker U1 is converted by the engine of [MakerWorld to Snapmaker U1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) v1.9.0, bundled unmodified, with its machine G-code and preset names updated from Snapmaker Orca 2.4. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
+The Creality data comes from the system presets of Creality Print 7.3. The Snapmaker U1 uses the same converter, with the presets of Snapmaker Orca 2.4. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
 
 ## How to use it
 
@@ -67,7 +67,6 @@ After pulling changes, run `npm run build` again and press **Reload** on the ext
 | `npm run build` | Bundles the extension into `dist/chrome` |
 | `npm run convert -- [--printer k2-plus] file.3mf` | Converts files from the command line into `out/` |
 | `npm run presets` | Regenerates `src/assets/` from a local Creality Print install |
-| `npm run presets:u1` | Regenerates `src/assets/u1-machine.json` from a local Snapmaker Orca install |
 | `npm run icons` | Regenerates icons and logo from `design/` |
 
 Layout:
@@ -100,13 +99,13 @@ Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That 
 
 ## Credits
 
-The idea of converting MakerWorld profiles in the browser, and of capturing MakerWorld's own download instead of calling its API, comes from [MakerWorld to Snapmaker U1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) by Dragon2203. Its conversion engine is bundled unmodified in `vendor/` for the Snapmaker U1.
+The idea of converting MakerWorld profiles in the browser, and of capturing MakerWorld's own download instead of calling its API, comes from [MakerWorld to Snapmaker U1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) by Dragon2203.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the software and data this project includes.
 
 ## License
 
-Not chosen yet. Until a license is added, the usual copyright rules apply. Note that `src/assets/` is derived from Creality Print's profiles, which are AGPL-3.0, and `vendor/` is partly under the PolyForm Noncommercial License; see the notices file.
+Not chosen yet. Until a license is added, the usual copyright rules apply. Note that `src/assets/` is derived from Creality Print's profiles, which are AGPL-3.0, as are the Snapmaker Orca presets in `src/assets/printers/snapmaker-u1.json`; see the notices file.
 
 ## Disclaimer
 

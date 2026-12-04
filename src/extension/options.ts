@@ -36,7 +36,7 @@ function fillNozzles(printerId: string, wanted: string): string {
   return select.value;
 }
 
-/** These only drive the Creality converter; the U1 engine has no use for them. */
+/** These only apply to Creality printers; the U1 always uses its four toolheads and its own plate. */
 function showFieldsFor(printerId: string) {
   const u1 = isU1(printerId);
   document.querySelectorAll<HTMLElement>('[data-creality-only]').forEach((element) => (element.hidden = u1));

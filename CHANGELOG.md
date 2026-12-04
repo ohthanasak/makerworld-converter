@@ -2,7 +2,7 @@
 
 The version lives in `package.json`; `npm run build` writes it into the extension's manifest. While the version starts with 0, the middle number goes up for new features or printers and the last number for fixes only.
 
-## 0.3.0 (in progress, not released)
+## 0.3.0 (5 December 2026)
 
 - **Snapmaker U1 conversions use this project's own converter**, the one Creality printers use, with the presets of the installed Snapmaker Orca. Projects keep only the creator's changes, so Snapmaker Orca opens them without the "Customized Preset" warning. Projects already made for the U1 are still saved unchanged.
 - **New setting: temperatures, fans and cooling** come from the printer's preset for the material (default) or from the creator's project.
@@ -10,6 +10,7 @@ The version lives in `package.json`; `npm run build` writes it into the extensio
 - **Fix:** the convert button no longer moves far down the page when a comment mentions "Bambu Studio" or "3MF".
 - **Fix:** settings that Bambu Studio spells differently are translated, so the slicer no longer replaces them with its default (Snapmaker Orca listed them in a dialog when the project opened): organic tree supports, fuzzy skin "Disabled", "Partial" vertical shell thickness, and the global monotonic line, 2D lattice and spiral ironing patterns. For Creality Print, Bambu's zig-zag, cross zag and locked zag infills become Rectilinear.
 - **Fix:** the result panel closes when MakerWorld moves to another model, instead of staying until the page is reloaded.
+- **The earlier Snapmaker U1 engine is removed**, with its presets and licence files, so the extension is smaller and contains no PolyForm Noncommercial code.
 - Messages name the slicer the file is for (Creality Print or Snapmaker Orca).
 - Each conversion logs how long each stage took to the browser console.
 

@@ -1,12 +1,12 @@
 # Handoff
 
-MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 5 ธันวาคม 2026 (เวอร์ชัน 0.3.0 ระหว่างทำ ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
+MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 5 ธันวาคม 2026 (เวอร์ชัน 0.3.0 ปล่อยเมื่อ 5 ธันวาคม 2026 ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
 
 ## โปรเจกต์นี้คืออะไร
 
 Chrome extension ที่แปลง print profile จาก MakerWorld (ไฟล์ 3MF ของ Bambu Studio) ให้เป็น project ของ Creality Print สำหรับ SPARKX i7, SPARKX i8, K2, K2 Pro, K2 Plus, K2 SE และ K3 และเป็น project ของ Snapmaker Orca สำหรับ Snapmaker U1 เจ้าของใช้ SPARKX i7 กับ Creality Print 7.3 และ Snapmaker U1 และตั้งใจใช้เองก่อน แล้วเผยแพร่ฟรีภายหลัง
 
-ตั้งแต่ 0.3.0 เส้นทาง U1 ใช้ `src/core` เหมือนเครื่อง Creality (preset จาก Snapmaker Orca ที่ติดตั้ง) ข้อความต่อจากนี้เกี่ยวกับ engine เดิมซึ่งยังอยู่ใน repo แต่ไม่ถูกเรียกแล้ว: ก่อนหน้านี้เส้นทาง U1 เรียก engine ของ [makerworld-to-snapmaker-u1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) v1.9.0 ที่คัดลอกมาโดยไม่แก้ไว้ใน `vendor/` เจ้าของอนุญาตให้ใช้โค้ดนี้เมื่อ 3 พฤศจิกายน 2026
+ตั้งแต่ 0.3.0 เส้นทาง U1 ใช้ `src/core` เหมือนเครื่อง Creality (preset จาก Snapmaker Orca ที่ติดตั้ง) ก่อนหน้านี้เส้นทาง U1 เรียก engine ของ [makerworld-to-snapmaker-u1](https://github.com/Dragon2203/makerworld-to-snapmaker-u1) v1.9.0 ที่คัดลอกไว้ใน `vendor/` engine นี้ถูกลบออกใน 0.3.0 (5 ธันวาคม 2026) หลังเจ้าของทดสอบไฟล์ U1 จาก core แล้ว ผลตรวจ U1 ด้วย CLI ในหัวข้อถัดไปบางรายการเป็นของ engine เดิม ดูโค้ดเดิมได้จากประวัติ git ก่อน commit ที่ลบ
 
 ## สถานะปัจจุบัน
 
@@ -18,7 +18,7 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 - U1 (ตรวจด้วย CLI ของ Snapmaker Orca และ Chromium บนหน้า settings ที่ใช้ stub): ไฟล์ Bambu 6 ไฟล์และไฟล์ Orca ของเครื่องอื่น 2 ไฟล์ที่สร้างเพื่อทดสอบ slice ได้ครบทุก plate กับหัวฉีดทั้ง 4 ขนาด (32 ชุด) ส่วนไฟล์ U1 จริง 6 ไฟล์ออกมาตรงกับต้นฉบับทุกไบต์และ slice ได้ครบ
 - U1 กับไฟล์ต้นฉบับจริงของ Adjustable Desk Stabilizer (CLI หัว 0.4): slice ครบ 6 plate รวมราว 9 ชม. 6 นาที เทียบกับ 8.2 ชม. บน MakerWorld, G-code ใช้ PLA 220°C/ฐาน 55°C และ TPU 240°C/ฐาน 35°C ตามต้นฉบับ, ไม่มี `M142` ไฟล์จริงอีก 6 ไฟล์ slice ผ่านเช่นกัน และ `Profile+-+128mm` ผ่านกับหัว 0.2, 0.6, 0.8
 - U1 พิมพ์จริงแล้ว 1 งาน: angry santa หลายสี plate เดียว 4 ชิ้น ใช้ 5 filament (2 เส้นสีเดียวกัน `#E2DEDB`) เจ้าของแปลงจากปุ่มบนหน้า MakerWorld แล้วแก้ใน Snapmaker Orca 2.4.1 ก่อนพิมพ์ (เปลี่ยน filament เป็น `Snapmaker PLA SnapSpeed @U1`/`Snapmaker PLA Matte @U1` และเปิด support) ผลพิมพ์ดี (11 พฤศจิกายน 2026) ไฟล์ที่พิมพ์อยู่ที่ `D:\3D Print\Snapmaker\angry santa-U1.3mf` ไม่มีต้นฉบับจาก MakerWorld ในเครื่อง ต้นฉบับใช้เกิน 4 สี เจ้าของจึงเปลี่ยนสีหัวเข็มขัดเป็นสีขาวเองให้เหลือ 4 สี (เส้นที่ 4 จึงเป็น `#E2DEDB` ซ้ำกับเส้นที่ 3) คำเตือน "plate เดียวใช้เกิน 4 สี" (`tooManyOnPlate`) จึงถูกต้อง แต่เส้นทาง U1 ยังไม่มีตัวเลือกรวมสีที่ใกล้กันแบบเครื่อง Creality ผู้ใช้ต้องรวมสีเองใน Snapmaker Orca
-- U1 กับ converter ของเราเอง (`src/core`, รุ่น 0.3.0 ที่ยังไม่ commit): เจ้าของแปลง bladeholder-hex จากปุ่มบนหน้า MakerWorld เปิดใน Snapmaker Orca 2.4.1 เปลี่ยน filament ของหัวที่ 1 เป็น `Generic PETG` และเปิด support แล้วพิมพ์บน U1 ได้ดี (13 พฤศจิกายน 2026) ไฟล์ที่ได้จากปุ่มเป็นของ core จริง (header `X-SM-Client-Type`, 4 หัวเป็น `Generic PLA`, `different_settings_to_system` ว่าง) ไฟล์ทั้งสองอยู่ใน `D:\3D Print\Snapmaker\test\` ไฟล์ที่ save จากหน้าต่างมีแค่ `enable_support` ในรายการที่ต่างจาก preset
+- U1 กับ converter ของเราเอง (`src/core`, รุ่น 0.3.0): เจ้าของแปลง bladeholder-hex จากปุ่มบนหน้า MakerWorld เปิดใน Snapmaker Orca 2.4.1 เปลี่ยน filament ของหัวที่ 1 เป็น `Generic PETG` และเปิด support แล้วพิมพ์บน U1 ได้ดี (13 พฤศจิกายน 2026) ไฟล์ที่ได้จากปุ่มเป็นของ core จริง (header `X-SM-Client-Type`, 4 หัวเป็น `Generic PLA`, `different_settings_to_system` ว่าง) ไฟล์ทั้งสองอยู่ใน `D:\3D Print\Snapmaker\test\` ไฟล์ที่ save จากหน้าต่างมีแค่ `enable_support` ในรายการที่ต่างจาก preset
 - U1 ไฟล์หลายสีจาก converter ของเรา และไฟล์ที่ทำในโหมด Creator ในหน้าต่าง Snapmaker Orca: เจ้าของแจ้งว่าทดสอบเรียบร้อย (5 ธันวาคม 2026) ไม่ได้บันทึกว่าใช้ไฟล์ไหน
 - การแปลค่าที่ Bambu เขียนต่างจาก slicer อื่น (`VALUE_TRANSLATIONS`) และแผงผลลัพธ์ที่ปิดเองเมื่อไปหน้า model อื่น: เจ้าของลองบนหน้าจริงแล้วผ่าน (5 ธันวาคม 2026)
 - ปุ่มบนหน้า MakerWorld: ปุ่มแปลงอยู่ใต้แถบ Download ของหน้า Pikachu (model 3078515) ไม่หายไปเมื่อ comment โหลดเสร็จ และรายการเลือกรุ่นข้างปุ่มเฟืองใช้ได้ เจ้าของยืนยันบนหน้าจริงที่ login แล้ว (13 พฤศจิกายน 2026)
@@ -38,15 +38,9 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 ## เรื่องที่ยังค้าง
 
 **Snapmaker U1**
-- `src/extension/u1.ts` แก้ผลของ engine โดยไม่แตะ `vendor/`: ใช้หัวฉีดจากการตั้งค่า, G-code และชื่อ process จาก Snapmaker Orca ที่ติดตั้ง (`src/assets/u1-machine.json` รุ่น 02.03.04.04), คง brim ของผู้สร้าง, เติมค่าว่างใน `filament_*`, และบีบความสูงชั้นให้อยู่ในช่วงของหัวฉีด หลังอัปเดต Snapmaker Orca ให้รัน `npm run presets:u1`
-- ลิสต์ค่าต่อเส้นแบบแยกตามชนิดหัวฉีดที่แต่ละเส้นมีจำนวนไม่เท่ากัน: engine ทิ้งทั้งลิสต์ ทำให้ slicer ใช้เพดานอัตราการไหล 2 mm³/s (ไฟล์โต๊ะคำนวณได้ราว 26.7 ชม. เทียบกับ 8.2 ชม. บน MakerWorld) `flattenFilamentVariants` จึงลดลิสต์ให้เหลือค่าของหัวฉีด Standard ก่อนเข้า engine ยืนยันกับไฟล์ต้นฉบับของโต๊ะแล้ว (`filament_self_index` เป็น `1,1,2`) ถ้าค่ายังหาย แผงผลลัพธ์จะเตือน
-- อุณหภูมิ ฐาน พัดลม และการเย็น: ชื่อคีย์ไม่ขึ้นต้นด้วย `filament_` (เช่น `nozzle_temperature`) engine จึงใช้ค่าจากแม่แบบ PLA กับทุกวัสดุ เกิดกับทุกไฟล์ เช่น PETG 255°C กลายเป็น 230°C ตอนนี้ `MATERIAL_SETTINGS` เรียกค่าของผู้สร้างกลับมา ยกเว้น pressure advance ที่ปรับตามหัวพิมพ์ของ U1
-- `different_settings_to_system`: หน้าต่าง Snapmaker Orca แทนค่าที่ไม่อยู่ในรายการนี้ด้วยค่าของ preset ระบบ (`load_external_preset`) แต่ CLI ใช้ค่าในไฟล์ตรง ๆ ผล CLI จึงพิสูจน์ค่าในหน้าต่างไม่ได้ `listAsChanges` จึงลงรายการค่าที่คงไว้ทั้งหมด ให้ทั้งสองทางตรงกันตามที่อ่านจากซอร์ส
-- ชื่อ preset ของ Bambu หรือคีย์ G-code ในรายการนั้นทำให้ขึ้น dialog "Customized Preset" (`validate_presets`) และ G-code ของ Bambu (`M142`) เข้าไปในไฟล์ที่ slice จริง จึงเปลี่ยนเป็น preset ของ U1 ตามวัสดุ และเอา G-code เส้นออกทุกช่อง ยืนยันด้วย CLI ว่าไม่มี `M142` แล้ว แต่ dialog ต้องให้เจ้าของดูในหน้าต่างจริง
-- เพดานอัตราการไหลใช้ค่าที่ต่ำกว่าระหว่างของผู้สร้างกับ preset ของ U1 (`limitFlowToPreset`, ค่าจาก `filamentFlowLimits` ใน `u1-machine.json`) แผงผลลัพธ์แจ้งเมื่อมีการลด ผลคือไฟล์โต๊ะได้ PLA 12 mm³/s ทั้งที่ U1 มี `Snapmaker PLA Matte @U1` ที่ 22 mm³/s การเลือก preset ตามวัสดุแบบละเอียดกว่านี้ยังไม่ได้ทำ
-- เมื่อหัวฉีดต่างจากของผู้สร้าง ชื่อ preset อาจไม่ตรงกับความสูงชั้น เช่น `0.30mm Standard` กับชั้น 0.2 มม. เพราะคงค่าของผู้สร้างไว้เมื่อหัวฉีดพิมพ์ได้
-- ข้อความเตือนใหม่จาก upstream ที่ยังไม่มีคำแปลจะแสดงเป็นภาษาอังกฤษ
-- ไม่ได้นำส่วนดาวน์โหลดและรายงานข้อผิดพลาดของ upstream มาใช้
+- preset ของ U1 อยู่ใน `src/assets/printers/snapmaker-u1.json` สร้างโดย `npm run presets` จาก Snapmaker Orca ที่ติดตั้ง หลังอัปเดต Snapmaker Orca ให้รันใหม่
+- `different_settings_to_system`: หน้าต่าง Snapmaker Orca แทนค่าที่ไม่อยู่ในรายการนี้ด้วยค่าของ preset ระบบ แต่ CLI ใช้ค่าในไฟล์ตรง ๆ ผล CLI จึงพิสูจน์ค่าในหน้าต่างไม่ได้
+- ค่า enum ที่ Bambu เขียนต่างออกไปแปลผ่าน `VALUE_TRANSLATIONS` ใน `src/core/settings.ts` เทียบจากซอร์สของ Snapmaker Orca 2.4.1 และ Creality Print 7.3.2 ถ้า slicer รุ่นใหม่เพิ่มหรือเปลี่ยนค่า ต้องเทียบใหม่
 
 **เครื่อง Creality**
 
@@ -64,7 +58,6 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 ## ก่อนเผยแพร่
 
 - **License ยังไม่ได้เลือก** ไฟล์ใน `src/assets/` สร้างจาก preset ของ Creality Print (AGPL-3.0) จึงต้องเลือก license ที่เข้ากันได้ ทางเลือกคือใช้ AGPL-3.0 ทั้งโปรเจกต์ หรือเลิกแนบ preset แล้วให้ผู้ใช้ import จาก Creality Print ในเครื่องตัวเอง
-- **`vendor/` มีบางส่วนเป็น PolyForm Noncommercial** จึงห้ามใช้เชิงพาณิชย์ และอาจเข้ากันไม่ได้กับ AGPL-3.0 ของ `src/assets/` เมื่อแจกรวมกัน ต้องตรวจเรื่องนี้ก่อนเผยแพร่ ส่วนการใช้เองใน repo private ไม่ติดปัญหานี้
 - **ห้ามเอา `3mf-files/` ขึ้น repo สาธารณะ** เป็นโมเดลของผู้สร้างบน MakerWorld ตอนนี้ถูก ignore ไว้แล้ว
 - `"private": true` ใน `package.json` และ repo บน GitHub เป็น private
 - ยังไม่มีหน้า Chrome Web Store, นโยบายความเป็นส่วนตัว และภาพหน้าจอสำหรับ README
@@ -128,5 +121,5 @@ npm run icons
 ## ที่มาของข้อมูล
 
 - ซอร์สของ Creality Print: https://github.com/CrealityOfficial/CrealityPrint (ส่วนโหลด 3MF อยู่ที่ `src/libslic3r/Format/bbs_3mf.cpp` และ `src/slic3r/GUI/Check3mfVendor.cpp`)
-- engine ของ U1: https://github.com/Dragon2203/makerworld-to-snapmaker-u1 (คัดลอกไว้ใน `vendor/` บางส่วนเป็น PolyForm Noncommercial)
+- engine เดิมของ U1 (ลบแล้วใน 0.3.0): https://github.com/Dragon2203/makerworld-to-snapmaker-u1
 - ซอร์สของ Snapmaker Orca: https://github.com/Snapmaker/OrcaSlicer (การโหลด preset อยู่ที่ `src/libslic3r/Preset.cpp` และ `PresetBundle.cpp`)
