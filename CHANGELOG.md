@@ -2,7 +2,7 @@
 
 The version lives in `package.json`; `npm run build` writes it into the extension's manifest. While the version starts with 0, the middle number goes up for new features or printers and the last number for fixes only.
 
-## 0.4.0 (in progress, not released)
+## 0.4.0 (5 December 2026)
 
 - **Development tools upgraded** to Vitest 5, Vite 8 and esbuild 0.28, which clears every `npm audit` advisory. Building and testing now need Node.js 22.12 or newer. The extension itself is unchanged.
 
