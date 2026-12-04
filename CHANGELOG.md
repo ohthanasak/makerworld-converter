@@ -2,7 +2,7 @@
 
 The version lives in `package.json`; `npm run build` writes it into the extension's manifest. While the version starts with 0, the middle number goes up for new features or printers and the last number for fixes only.
 
-## 0.3.1 (in progress, not released)
+## 0.3.1 (5 December 2026)
 
 - **Snapmaker U1 presets from Snapmaker Orca 2.4.2** (profiles 02.03.09.00): filaments use the presets made for the chosen nozzle, such as "Generic PLA @U1 0.4 nozzle", and the machine G-code and process values are the new ones.
 - **Creality presets from Creality Print 7.3.3** (profiles V3.19.0), with a template saved by 7.3.3. Among the changes: some filaments' plate temperatures, the K3's retraction and speeds, and settings 7.3.3 added.
