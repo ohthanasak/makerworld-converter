@@ -4,6 +4,8 @@ The version lives in `package.json`; `npm run build` writes it into the extensio
 
 ## 0.4.0 (in progress, not released)
 
+- **Development tools upgraded** to Vitest 5, Vite 8 and esbuild 0.28, which clears every `npm audit` advisory. Building and testing now need Node.js 22.12 or newer. The extension itself is unchanged.
+
 - **Report bugs and suggest features on GitHub:** links on the settings page and in the error panel open the project's issue forms.
 - **New name: Amby MakerWorld Converter**, developed by Ambside, whose logo and link are at the bottom of the settings page.
 

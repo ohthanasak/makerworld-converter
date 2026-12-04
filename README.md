@@ -49,7 +49,7 @@ You need to be signed in to MakerWorld, as for any download there. A 3MF you alr
 
 ## Install (from source)
 
-Requires Node.js 20 or newer.
+Requires Node.js 22.12 or newer.
 
 ```bash
 npm install
