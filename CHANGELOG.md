@@ -8,6 +8,8 @@ The version lives in `package.json`; `npm run build` writes it into the extensio
 - **New setting: temperatures, fans and cooling** come from the printer's preset for the material (default) or from the creator's project.
 - **Printer list next to the convert button**, to switch printers without opening the settings.
 - **Fix:** the convert button no longer moves far down the page when a comment mentions "Bambu Studio" or "3MF".
+- **Fix:** settings that Bambu Studio spells differently are translated, so the slicer no longer replaces them with its default (Snapmaker Orca listed them in a dialog when the project opened): organic tree supports, fuzzy skin "Disabled", "Partial" vertical shell thickness, and the global monotonic line, 2D lattice and spiral ironing patterns. For Creality Print, Bambu's zig-zag, cross zag and locked zag infills become Rectilinear.
+- **Fix:** the result panel closes when MakerWorld moves to another model, instead of staying until the page is reloaded.
 - Messages name the slicer the file is for (Creality Print or Snapmaker Orca).
 - Each conversion logs how long each stage took to the browser console.
 

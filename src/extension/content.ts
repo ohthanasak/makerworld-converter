@@ -2,7 +2,7 @@
 // own download button. The download itself goes through MakerWorld's "Download 3MF".
 import { findDownloadBar, findNativeDownload } from './download-bar';
 import { convertWithPrompts, nozzleFor, openSettings, printerName, printers, saveFile } from './flow';
-import { fileNameFromPath, modelNameFromTitle } from './names';
+import { fileNameFromPath, modelIdFromPath, modelNameFromTitle } from './names';
 import { loadSettings, saveSettings } from './storage';
 import { initLanguage, t } from './i18n';
 import { CHANNEL, type FromPage, type ToPage } from './messages';
@@ -12,7 +12,7 @@ const CAPTURE_TIMEOUT_MS = 60_000;
 // If MakerWorld has not answered by then, the automatic click probably found nothing.
 const HINT_AFTER_MS = 2500;
 
-const isModelPage = () => /\/models\/\d+/.test(location.pathname);
+const isModelPage = () => modelIdFromPath(location.pathname) !== null;
 const toPage = (message: ToPage) => window.postMessage({ channel: CHANNEL, ...message }, location.origin);
 
 // --- the button and its panel, isolated from the page's styles ---
@@ -284,8 +284,16 @@ fab.addEventListener('click', run);
 
 // MakerWorld is a single-page app that re-renders freely: keep the button on model
 // pages only, and put it back under the download bar whenever it gets displaced.
+// The panel reports on one model, so it closes when the page moves to another.
+let shownModel = modelIdFromPath(location.pathname);
 function syncVisibility() {
   if (busy) return;
+  const model = modelIdFromPath(location.pathname);
+  if (model !== shownModel) {
+    shownModel = model;
+    panel.hidden = true;
+    body.replaceChildren();
+  }
   if (!isModelPage()) {
     host.remove();
     return;

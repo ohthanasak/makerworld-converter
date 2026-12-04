@@ -7,7 +7,7 @@ import { outputFileName } from '../src/core/convert';
 import { planFilaments } from '../src/core/filaments';
 import { resolveMotionValue } from '../src/core/settings';
 import type { PrinterBundle, SourceFilament, Target } from '../src/core/types';
-import { fileNameFromPath, modelNameFromTitle } from '../src/extension/names';
+import { fileNameFromPath, modelIdFromPath, modelNameFromTitle } from '../src/extension/names';
 
 const root = join(__dirname, '..');
 
@@ -24,6 +24,15 @@ describe('names from the page', () => {
     expect(fileNameFromPath('/a/100%.3mf')).toBe('100%.3mf');
     expect(fileNameFromPath('/a/My%20Model.3mf')).toBe('My Model.3mf');
   });
+
+  // The result panel belongs to one model; MakerWorld moves between models without a reload.
+  it.each([
+    ['/en/models/1531474-practical-headband', '1531474'],
+    ['/models/1531474', '1531474'],
+    ['/th/models/2087190-clausy-the-chibi-santa-claus/comments', '2087190'],
+    ['/en/search/models', null],
+    ['/en', null],
+  ])('model of %j is %j', (path, id) => expect(modelIdFromPath(path)).toBe(id));
 });
 
 describe('file names browsers refuse', () => {
