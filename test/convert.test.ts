@@ -537,6 +537,38 @@ describe.skipIf(!existsSync(join(__dirname, '..', 'src', 'assets', 'printers', '
     expect(settings.nozzle_diameter).toEqual(['0.4', '0.4', '0.4', '0.4']);
   });
 
+  // Bambu Studio values that Snapmaker Orca 2.4.1 or Creality Print 7.3 do not know; each
+  // slicer would replace them with its default and list them when the project opens.
+  const spelled = (values: Config, printer: PrinterBundle) => {
+    const listed = Object.keys(values).join(';');
+    const project = syntheticProject({ different_settings_to_system: [listed, ...COLOURS.map(() => ''), ''], ...values });
+    return settingsOf(convertFor(project, printer, { overflow: 'merge' }).data);
+  };
+  const bambuValues: Config = {
+    support_style: 'tree_organic',
+    fuzzy_skin: 'disabled_fuzzy',
+    ensure_vertical_shell_thickness: 'partial',
+    top_surface_pattern: 'globalmonotonicline',
+    sparse_infill_pattern: '2dlattice',
+    ironing_pattern: 'ironingarchimedeanspiral',
+  };
+
+  it('spells Bambu values the way Snapmaker Orca and Creality Print do', () => {
+    for (const printer of [u1, i7]) {
+      const settings = spelled(bambuValues, printer);
+      expect(settings.support_style).toBe('organic');
+      expect(settings.fuzzy_skin).toBe('none');
+      expect(settings.ensure_vertical_shell_thickness).toBe('ensure_moderate');
+      expect(settings.top_surface_pattern).toBe('monotonicline');
+      expect(settings.sparse_infill_pattern).toBe('lateral-lattice');
+      expect(settings.ironing_pattern).toBe('concentric');
+    }
+  });
+
+  it("keeps Bambu's zig-zag infills for Snapmaker Orca, which has them, and not for Creality Print", () => {
+    expect(spelled({ sparse_infill_pattern: 'crosszag' }, u1).sparse_infill_pattern).toBe('crosszag');
+    expect(spelled({ sparse_infill_pattern: 'crosszag' }, i7).sparse_infill_pattern).toBe('zig-zag');
+  });
   it('leaves out what only Creality Print writes, and takes the G-code from Snapmaker Orca', () => {
     expect(settings.filament_map).toBeUndefined();
     expect(settings.filament_self_index).toBeUndefined();

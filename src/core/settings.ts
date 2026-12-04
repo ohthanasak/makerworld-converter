@@ -65,9 +65,34 @@ export const FILAMENT_REFERENCE_KEYS = [...SUPPORT_FILAMENT_KEYS, 'wall_filament
 export const creatorProcessKeys = (source: Config) =>
   new Set(first(source.different_settings_to_system).split(';').filter(Boolean));
 
-// Values Bambu Studio writes that Creality Print spells differently.
-const VALUE_TRANSLATIONS: Record<string, Record<string, string>> = {
-  ensure_vertical_shell_thickness: { enabled: 'ensure_all', disabled: 'ensure_moderate' },
+// Values Bambu Studio writes that Creality Print and Snapmaker Orca spell differently or
+// lack. A value the slicer does not know is replaced with its default when the project
+// opens, and Snapmaker Orca lists it in a dialog. Compared against the enum maps in
+// PrintConfig.cpp of Bambu Studio, Creality Print v7.3.2 and Snapmaker Orca v2.4.1; values
+// both slicers already convert on load (zig-zag, draft_shield "limited") are left alone.
+type Translations = Record<string, Record<string, string>>;
+const SOLID_PATTERN = { globalmonotonicline: 'monotonicline' };
+const VALUE_TRANSLATIONS: Translations = {
+  // Bambu's "partial" sits between its "disabled" and "enabled".
+  ensure_vertical_shell_thickness: { enabled: 'ensure_all', partial: 'ensure_moderate', disabled: 'ensure_moderate' },
+  // The same organic tree supports, which the OrcaSlicer family calls "organic".
+  support_style: { tree_organic: 'organic' },
+  // Bambu's "Disabled" also ignores painted fuzzy skin; "none" is the nearest.
+  fuzzy_skin: { disabled_fuzzy: 'none' },
+  top_surface_pattern: SOLID_PATTERN,
+  bottom_surface_pattern: SOLID_PATTERN,
+  internal_solid_infill_pattern: SOLID_PATTERN,
+  sparse_infill_pattern: { '2dlattice': 'lateral-lattice' },
+  ironing_pattern: { ironingarchimedeanspiral: 'concentric' },
+};
+// Snapmaker Orca has Bambu's zig-zag family of sparse infills; Creality Print does not.
+const ZIGZAG_FAMILY = { zigzag: 'zig-zag', crosszag: 'zig-zag', lockedzag: 'zig-zag' };
+const SLICER_VALUE_TRANSLATIONS: Record<string, Translations> = {
+  'Creality Print': {
+    sparse_infill_pattern: { ...VALUE_TRANSLATIONS.sparse_infill_pattern, ...ZIGZAG_FAMILY },
+    locked_skin_infill_pattern: ZIGZAG_FAMILY,
+    locked_skeleton_infill_pattern: ZIGZAG_FAMILY,
+  },
 };
 
 const MOTION_KEY = /speed|acceleration|jerk/;
@@ -242,7 +267,7 @@ export function buildSettings(
 
     let note: Message | undefined;
     let value = toShapeOf(sourceValue, presetValue ?? shape);
-    const translations = VALUE_TRANSLATIONS[key];
+    const translations = SLICER_VALUE_TRANSLATIONS[slicerName(printer)]?.[key] ?? VALUE_TRANSLATIONS[key];
     if (translations) value = mapValue(value, (v) => translations[v] ?? v);
 
     if (FILAMENT_REFERENCE_KEYS.includes(key)) {
