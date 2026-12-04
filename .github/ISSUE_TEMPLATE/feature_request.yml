@@ -1,0 +1,28 @@
+name: Feature request / ขอฟีเจอร์
+description: A printer, a setting or anything else you would like the extension to do. / เครื่องพิมพ์ การตั้งค่า หรือสิ่งที่อยากให้ extension ทำได้
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: English or Thai is fine. / เขียนภาษาไทยหรืออังกฤษก็ได้
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / อยากให้มีอะไร
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why, and how would you use it? / ทำไม และจะใช้อย่างไร
+  - type: input
+    id: printer
+    attributes:
+      label: "For a new printer: its name and slicer / ถ้าเป็นเครื่องใหม่: ชื่อเครื่องและโปรแกรม slicer"
+      placeholder: "e.g. Creality K1 Max, Creality Print 7.3"
+  - type: checkboxes
+    id: test
+    attributes:
+      label: Testing / การทดสอบ
+      options:
+        - label: I own this printer and can test converted files. / มีเครื่องนี้และช่วยทดสอบไฟล์ที่แปลงได้

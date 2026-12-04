@@ -4,11 +4,15 @@ Text to paste into the Chrome Web Store developer dashboard. Keep it in step wit
 
 ## Store listing
 
-**Name** (from the manifest): MakerWorld Converter
+**Name** (from the manifest): Amby MakerWorld Converter
 
 **Summary** (132 characters at most; the manifest's `description`):
 
 > Convert MakerWorld print profiles into Creality Print and Snapmaker Orca projects, right in your browser.
+
+**Developer:** Ambside, https://ambside.com (set the publisher name and website in the developer account; the team logo is `design/ambside-logo.jpg`).
+
+**Support URL:** `https://github.com/ohthanasak/makerworld-converter/issues` (bug and feature forms).
 
 **Category:** Tools (Productivity)
 
@@ -31,14 +35,16 @@ What it does
 • English and Thai.
 
 Printers
-• Creality Print 7.3: SPARKX i7, SPARKX i8, K2, K2 Pro, K2 Plus, K2 SE, K3
 • Snapmaker Orca 2.4: Snapmaker U1
-Printers marked "not tested yet" pass the automated tests, but no converted file for them has been checked in the slicer yet.
+• Creality Print 7.3: SPARKX i7, SPARKX i8, K2, K2 Pro, K2 Plus, K2 SE, K3
+Converted files have been checked in the slicer and printed on the Snapmaker U1 and the SPARKX i7. The other Creality printers pass the automated tests, but no converted file for them has been checked in Creality Print yet; feedback is welcome.
 
 Privacy
 Everything happens in your browser. The extension sends no data anywhere, has no account, and contains no analytics. Your settings stay in Chrome.
 
 Please review every converted project in your slicer before printing. Purge volumes between colours come from the creator's Bambu project and may need adjusting.
+
+Found a bug or have an idea? Open an issue on GitHub: https://github.com/ohthanasak/makerworld-converter/issues — the settings page links there too.
 
 Open source under the GNU AGPL-3.0. Not affiliated with MakerWorld, Bambu Lab, Creality or Snapmaker; their names are used only to say which files and printers the extension works with.
 ```
@@ -60,14 +66,16 @@ profile บน MakerWorld ทำมาสำหรับ Bambu Studio ถ้า�
 • ภาษาไทยและอังกฤษ
 
 เครื่องที่รองรับ
-• Creality Print 7.3: SPARKX i7, SPARKX i8, K2, K2 Pro, K2 Plus, K2 SE, K3
 • Snapmaker Orca 2.4: Snapmaker U1
-เครื่องที่มีป้าย "ยังไม่ได้ทดสอบ" ผ่านการทดสอบอัตโนมัติแล้ว แต่ยังไม่มีใครตรวจไฟล์ที่แปลงในโปรแกรม slicer
+• Creality Print 7.3: SPARKX i7, SPARKX i8, K2, K2 Pro, K2 Plus, K2 SE, K3
+ไฟล์ที่แปลงแล้วผ่านการตรวจในโปรแกรม slicer และพิมพ์จริงกับ Snapmaker U1 และ SPARKX i7 แล้ว เครื่อง Creality รุ่นอื่นผ่านการทดสอบอัตโนมัติ แต่ยังไม่มีใครตรวจไฟล์ที่แปลงใน Creality Print ยินดีรับคำติชม
 
 ความเป็นส่วนตัว
 ทุกอย่างทำงานในเบราว์เซอร์ ส่วนขยายไม่ส่งข้อมูลไปที่ไหน ไม่มีบัญชีผู้ใช้ และไม่มีระบบเก็บสถิติ การตั้งค่าอยู่ใน Chrome ของคุณ
 
 กรุณาตรวจ project ที่แปลงแล้วในโปรแกรม slicer ทุกครั้งก่อนพิมพ์ ปริมาณ purge ระหว่างสีมาจาก project ของ Bambu และอาจต้องปรับ
+
+เจอปัญหาหรืออยากได้ฟีเจอร์ แจ้งได้ที่ GitHub Issues: https://github.com/ohthanasak/makerworld-converter/issues (มีลิงก์ในหน้าตั้งค่าด้วย)
 
 เป็นโอเพนซอร์สภายใต้ GNU AGPL-3.0 ไม่ได้เกี่ยวข้องกับ MakerWorld, Bambu Lab, Creality หรือ Snapmaker ชื่อเหล่านี้ใช้เพื่อบอกว่าส่วนขยายใช้กับไฟล์และเครื่องใดเท่านั้น
 ```

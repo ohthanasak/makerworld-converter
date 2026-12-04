@@ -2,8 +2,7 @@
 //
 //   design/icon-source.png -> src/extension/assets/icon{16,32,48,128}.png
 //                             (the rounded square, cut out with transparent corners)
-//   design/logo-source.png -> src/extension/assets/logo.png (its artwork with the name and
-//                             printers set as text, margins trimmed)
+//   design/logo-source.png -> src/extension/assets/logo.png (the banner with its name, margins trimmed)
 //
 // Usage: node scripts/build-icons.mjs
 import { mkdirSync } from 'node:fs';
@@ -70,26 +69,9 @@ console.log(`icon: square ${side}px at ${box.left},${box.top}, corner radius ${r
 
 // --- logo ---
 const logoSource = join(root, 'design/logo-source.png');
-const source = await sharp(logoSource).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-const [srcR, srcG, srcB] = source.data;
 
-// The source image spells out an older name, so only its artwork, on the left, is kept.
-const ARTWORK_WIDTH = 660;
-const LOGO_NAME = ['MakerWorld', 'Converter'];
-const LOGO_TAGLINE = 'PRINT PROFILES FOR CREALITY PRINT AND SNAPMAKER ORCA';
-const LOGO_PRINTERS = 'SPARKX i7  |  SPARKX i8  |  K2  |  K3  |  K2 PLUS  |  K2 PRO  |  K2 SE  |  SNAPMAKER U1';
-const logoFont = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
-const lettering = Buffer.from(`<svg width="${source.info.width}" height="${source.info.height}" xmlns="http://www.w3.org/2000/svg">
-  <defs><linearGradient id="brand" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0b63f6"/><stop offset="0.55" stop-color="#0a9bf5"/><stop offset="1" stop-color="#17cfc0"/></linearGradient></defs>
-  <text x="${ARTWORK_WIDTH + 20}" y="350" font-family="${logoFont}" font-size="118" font-weight="800" letter-spacing="-3"><tspan fill="#0d1b2a">${LOGO_NAME[0]}</tspan><tspan dx="34" fill="url(#brand)">${LOGO_NAME[1]}</tspan></text>
-  <text x="${ARTWORK_WIDTH + 24}" y="420" font-family="${logoFont}" font-size="31" font-weight="600" letter-spacing="3" fill="#6b7686">${LOGO_TAGLINE}</text>
-  <text x="${ARTWORK_WIDTH + 24}" y="492" font-family="${logoFont}" font-size="27" font-weight="500" letter-spacing="1" fill="#8a94a3">${LOGO_PRINTERS}</text>
-</svg>`);
-const artwork = await sharp(logoSource).removeAlpha().extract({ left: 0, top: 0, width: ARTWORK_WIDTH, height: source.info.height }).png().toBuffer();
-const composed = await sharp({ create: { width: source.info.width, height: source.info.height, channels: 3, background: { r: srcR, g: srcG, b: srcB } } })
-  .composite([{ input: artwork, left: 0, top: 0 }, { input: lettering, left: 0, top: 0 }])
-  .png()
-  .toBuffer();
+// The banner carries the name as artwork; only its empty margins are cut away.
+const composed = await sharp(logoSource).removeAlpha().png().toBuffer();
 
 const logo = await sharp(composed).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const [bgR, bgG, bgB] = logo.data;

@@ -12,8 +12,7 @@ import {
   type PrinterBundle,
 } from '../core/convert';
 import type { DownloadReply, ToBackground } from './messages';
-import { t } from './i18n';
-import { loadSettings } from './storage';
+import { DEFAULT_SETTINGS, loadSettings } from './storage';
 import { U1_PRINTER, isU1, keepNativeU1, type U1Report } from './u1';
 
 interface ConvertedFile {
@@ -27,15 +26,11 @@ interface ConvertedFile {
 /** 'core' converted the project; 'u1' is a project already made for the U1, saved unchanged. */
 export type Converted = ConvertedFile & ({ engine: 'core'; report: ConversionReport } | { engine: 'u1'; report: U1Report });
 
-/** Every printer offered in the settings. */
-export const printers = [...catalog.printers, U1_PRINTER];
+/** Every printer offered in the settings, in the order the lists show them. */
+export const printers = [U1_PRINTER, ...catalog.printers];
 
-/** Printers whose converted files have been opened in their slicer and printed; see HANDOFF.md. */
-export const TESTED_PRINTERS: ReadonlySet<string> = new Set(['sparkx-i7', U1_PRINTER.id]);
-
-/** A printer's name as the lists show it, saying so when it has not been tested. */
-export const printerLabel = (printer: { id: string; name: string }) =>
-  TESTED_PRINTERS.has(printer.id) ? printer.name : t('printer.untested', { name: printer.name });
+/** The printer used when a stored choice is no longer offered: the default setting's, not the first listed. */
+export const fallbackPrinter = printers.find((p) => p.id === DEFAULT_SETTINGS.printer) ?? printers[0]!;
 
 /** Asks the user what to do with a project that needs too many filaments; null cancels. */
 export type OverflowPrompt = (analysis: Analysis) => Promise<OverflowPolicy | null>;
@@ -54,11 +49,11 @@ export function loadPrinter(id: string): Promise<PrinterBundle> {
 }
 
 /** Display name of the printer currently selected in the settings. */
-export const printerName = (id: string) => (printers.find((p) => p.id === id) ?? printers[0]!).name;
+export const printerName = (id: string) => (printers.find((p) => p.id === id) ?? fallbackPrinter).name;
 
 /** The nozzle to use on a printer, which may not have presets for the one selected before. */
 export function nozzleFor(printerId: string, wanted: string): string {
-  const { nozzles } = printers.find((p) => p.id === printerId) ?? printers[0]!;
+  const { nozzles } = printers.find((p) => p.id === printerId) ?? fallbackPrinter;
   return nozzles.includes(wanted) ? wanted : nozzles.includes('0.4') ? '0.4' : nozzles[0]!;
 }
 

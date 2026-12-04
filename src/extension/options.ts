@@ -1,4 +1,4 @@
-import { convertWithPrompts, nozzleFor, printerLabel, printers, saveFile } from './flow';
+import { convertWithPrompts, fallbackPrinter, nozzleFor, printers, saveFile } from './flow';
 import { currentLanguage, initLanguage, t, type UiKey } from './i18n';
 import { loadSettings, saveSettings, type Settings } from './storage';
 import { isU1 } from './u1';
@@ -19,8 +19,6 @@ function applyLanguage() {
   document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((element) => {
     element.textContent = t(element.dataset.i18n as UiKey);
   });
-  const printerOptions = byId<HTMLSelectElement>('printer').options;
-  printers.forEach((p, i) => printerOptions[i] && (printerOptions[i].textContent = printerLabel(p)));
 }
 
 // --- settings ---
@@ -31,7 +29,7 @@ const option = (value: string, label: string) => Object.assign(document.createEl
 
 /** Offers the nozzles the chosen printer has presets for; returns the one now selected. */
 function fillNozzles(printerId: string, wanted: string): string {
-  const printer = printers.find((p) => p.id === printerId) ?? printers[0]!;
+  const printer = printers.find((p) => p.id === printerId) ?? fallbackPrinter;
   const select = byId<HTMLSelectElement>('nozzle');
   select.replaceChildren(...printer.nozzles.map((nozzle) => option(nozzle, `${nozzle} mm`)));
   select.value = nozzleFor(printer.id, wanted);
@@ -49,7 +47,7 @@ async function start() {
   await initLanguage(applyLanguage);
   applyLanguage();
   const settings = await loadSettings();
-  byId<HTMLSelectElement>('printer').replaceChildren(...printers.map((p) => option(p.id, printerLabel(p))));
+  byId<HTMLSelectElement>('printer').replaceChildren(...printers.map((p) => option(p.id, p.name)));
   fillNozzles(settings.printer, settings.nozzle);
   showFieldsFor(settings.printer);
 
@@ -117,7 +115,7 @@ async function convertFile(file: File) {
     await saveFile(converted.data, converted.fileName);
     result.innerHTML = reportHtml(converted);
   } catch (error) {
-    console.info('[MakerWorld Converter]', error);
+    console.info('[Amby MakerWorld Converter]', error);
     result.innerHTML = errorHtml(error);
   }
 }

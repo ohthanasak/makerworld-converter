@@ -119,9 +119,13 @@ export function overflowHtml(analysis: Analysis): string {
     </div>`;
 }
 
+/** Where users report bugs; the settings page links to the issue list itself. */
+export const BUG_REPORT_URL = 'https://github.com/ohthanasak/makerworld-converter/issues/new?template=bug_report.yml';
+
 export function errorHtml(error: unknown): string {
   const code = (error as { code?: string } | null)?.code;
-  return `<h3>${escapeHtml(t('error.title'))}</h3><div class="error">${escapeHtml(errorText(error))}${code ? ` <span class="muted">(${escapeHtml(code)})</span>` : ''}</div>`;
+  return `<h3>${escapeHtml(t('error.title'))}</h3><div class="error">${escapeHtml(errorText(error))}${code ? ` <span class="muted">(${escapeHtml(code)})</span>` : ''}</div>
+    <p class="muted"><a href="${BUG_REPORT_URL}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('error.report'))}</a></p>`;
 }
 
 /** Shows the overflow question in `container` and resolves with the button pressed. */

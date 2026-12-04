@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "MakerWorld Converter",
+  "name": "Amby MakerWorld Converter",
   "default_locale": "en",
   "description": "__MSG_description__",
   "minimum_chrome_version": "111",

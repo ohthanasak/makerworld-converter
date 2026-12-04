@@ -1,6 +1,6 @@
 # Privacy policy
 
-MakerWorld Converter is a browser extension that converts MakerWorld print profiles into Creality Print and Snapmaker Orca projects. This policy covers the extension as published on the Chrome Web Store.
+Amby MakerWorld Converter is a browser extension that converts MakerWorld print profiles into Creality Print and Snapmaker Orca projects. This policy covers the extension as published on the Chrome Web Store.
 
 **The extension collects no personal data and sends nothing to its author or to anyone else.**
 
@@ -29,6 +29,6 @@ Any change to this policy will be published in this file, in the extension's pub
 
 ## Contact
 
-Open an issue in the project's GitHub repository.
+Open an issue at https://github.com/ohthanasak/makerworld-converter/issues.
 
 *Last updated: 5 December 2026.*

@@ -1,4 +1,4 @@
-# MakerWorld Converter
+# Amby MakerWorld Converter
 
 A Chrome extension (Manifest V3) that converts MakerWorld 3MF print profiles into native Creality Print and Snapmaker Orca projects. TypeScript, bundled with esbuild, tested with Vitest. The owner uses a SPARKX i7 with Creality Print 7.3 and a Snapmaker U1 with Snapmaker Orca, and communicates in Thai.
 
@@ -32,7 +32,6 @@ Run all three before saying a change is done.
 - **Code from MakerWorld to Snapmaker U1 may be used** (the owner lifted the earlier ban on 3 November 2026), but only for noncommercial purposes, because parts of it are PolyForm Noncommercial. Its engine was bundled in `vendor/` until 0.3.0 and has been removed; none of its code is in the repository now. Anything copied from it again must bring its license files and the `Required Notice` line, and makes the noncommercial limit apply to the extension.
 - **Projects already made for the U1 are saved unchanged.** `keepNativeU1` in `src/extension/u1.ts` returns them before any conversion; the old engine replaced their values and Snapmaker Orca then crashed on most of them.
 - **Snapmaker Orca 2.4.1 needs four filaments in U1 projects.** With fewer, its `validate_presets` counts the empty toolheads as customized presets and shows the "Customized Preset" dialog; `padFilamentLists` in `src/core/settings.ts` repeats the last filament.
-- **Printers not tested end to end are labelled** "not tested yet" through `TESTED_PRINTERS` in `src/extension/flow.ts`. Add a printer there only after a converted file has been opened in its slicer and printed, and record it in `HANDOFF.md`.
 - Use `console.info` for failures the user already sees in the panel. `console.error` makes Chrome show the extension as broken.
 
 ## Testing

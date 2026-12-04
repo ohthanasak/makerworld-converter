@@ -1,0 +1,74 @@
+name: Bug report / แจ้งปัญหา
+description: Something went wrong while converting or with the converted file. / แปลงไม่ได้ หรือไฟล์ที่แปลงแล้วมีปัญหา
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. English or Thai is fine. / ขอบคุณที่แจ้ง เขียนภาษาไทยหรืออังกฤษก็ได้
+
+        Please do not attach 3MF files you downloaded from MakerWorld: they belong to their creators. Paste the model's link instead.
+        กรุณาอย่าแนบไฟล์ 3MF ที่ดาวน์โหลดจาก MakerWorld เพราะเป็นงานของผู้สร้าง ให้ใส่ลิงก์ของโมเดลแทน
+  - type: input
+    id: version
+    attributes:
+      label: Extension version / เวอร์ชันของ extension
+      description: Shown at the bottom of the settings page. / ดูได้ที่ท้ายหน้า settings
+      placeholder: "0.4.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: printer
+    attributes:
+      label: Printer / เครื่องพิมพ์
+      options:
+        - Snapmaker U1
+        - SPARKX i7
+        - SPARKX i8
+        - K2
+        - K2 Pro
+        - K2 Plus
+        - K2 SE
+        - K3
+    validations:
+      required: true
+  - type: input
+    id: nozzle
+    attributes:
+      label: Nozzle / หัวฉีด
+      placeholder: "0.4"
+  - type: input
+    id: slicer
+    attributes:
+      label: Slicer and its version / โปรแกรม slicer และเวอร์ชัน
+      placeholder: "Creality Print 7.3.3 / Snapmaker Orca 2.4.2"
+  - type: input
+    id: model
+    attributes:
+      label: MakerWorld model link and print profile / ลิงก์โมเดลบน MakerWorld และชื่อ print profile
+      placeholder: "https://makerworld.com/en/models/... (profile: ...)"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / เกิดอะไรขึ้น
+      description: Include any message in the panel, or the slicer's dialog. / ใส่ข้อความในแผงผลลัพธ์ หรือหน้าต่างที่ slicer แสดงด้วย
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / คาดว่าควรเป็นอย่างไร
+  - type: textarea
+    id: console
+    attributes:
+      label: Console log (optional) / log จาก Console (ถ้ามี)
+      description: |
+        On the MakerWorld page press F12, open Console, filter "Amby MakerWorld Converter", and paste the lines.
+        ในหน้า MakerWorld กด F12 เปิดแท็บ Console พิมพ์ filter ว่า "Amby MakerWorld Converter" แล้ววางบรรทัดที่ได้
+      render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots (optional) / ภาพหน้าจอ (ถ้ามี)

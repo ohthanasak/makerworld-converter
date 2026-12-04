@@ -4,7 +4,10 @@ The version lives in `package.json`; `npm run build` writes it into the extensio
 
 ## 0.4.0 (in progress, not released)
 
-- **Printers not tested yet are labelled** in the printer lists ("not tested yet"), so it is clear that only the SPARKX i7 and the Snapmaker U1 have been checked in their slicer and printed.
+- **Report bugs and suggest features on GitHub:** links on the settings page and in the error panel open the project's issue forms.
+- **New name: Amby MakerWorld Converter**, developed by Ambside, whose logo and link are at the bottom of the settings page.
+
+- **The Snapmaker U1 is first in the printer lists.** A stored printer that is no longer offered falls back to the SPARKX i7, the default, as before.
 - **Licensed under the GNU AGPL-3.0**, as the presets it ships require. Privacy policy in `PRIVACY.md`; Chrome Web Store listing text in `docs/chrome-web-store.md`.
 
 ## 0.3.1 (5 December 2026)

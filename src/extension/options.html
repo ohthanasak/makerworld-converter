@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>MakerWorld Converter</title>
+    <title>Amby MakerWorld Converter</title>
     <link rel="icon" href="assets/icon32.png" />
     <style>
       :root {
@@ -132,6 +132,9 @@
       .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
       footer { text-align: center; font-size: 12px; color: var(--muted); }
+      .developer { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; color: inherit; text-decoration: none; }
+      .developer:hover span { text-decoration: underline; }
+      .developer img { width: 32px; height: 32px; border-radius: 50%; }
       @media (max-width: 520px) { .pair { grid-template-columns: 1fr; } .language { position: static; margin-bottom: 8px; } .hero { flex-direction: column; align-items: flex-end; } }
     </style>
   </head>
@@ -139,7 +142,7 @@
     <!-- Text comes from i18n.ts: each data-i18n names the string shown in that element. -->
     <main class="page mwc">
       <header class="hero">
-        <img src="assets/logo.png" alt="MakerWorld Converter" />
+        <img src="assets/logo.png" alt="Amby MakerWorld Converter" />
         <label class="language">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
@@ -248,7 +251,11 @@
 
       <section class="card" id="result"></section>
 
-      <footer><span data-i18n="options.footer"></span> · <span id="version"></span></footer>
+      <footer>
+        <div><span data-i18n="options.footer"></span> · <span id="version"></span></div>
+        <div><a href="https://github.com/ohthanasak/makerworld-converter/issues/new/choose" target="_blank" rel="noopener noreferrer" data-i18n="options.feedback"></a></div>
+        <a class="developer" href="https://ambside.com" target="_blank" rel="noopener noreferrer"><img src="assets/ambside.png" alt="Ambside" /><span data-i18n="options.developer"></span></a>
+      </footer>
     </main>
     <div class="toast" id="saved" role="status"></div>
     <script src="options.js"></script>

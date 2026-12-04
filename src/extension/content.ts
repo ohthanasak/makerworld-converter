@@ -1,7 +1,7 @@
 // Adds a "Convert for <printer>" button to MakerWorld model pages, under MakerWorld's
 // own download button. The download itself goes through MakerWorld's "Download 3MF".
 import { findDownloadBar, findNativeDownload } from './download-bar';
-import { convertWithPrompts, nozzleFor, openSettings, printerLabel, printerName, printers, saveFile } from './flow';
+import { convertWithPrompts, fallbackPrinter, nozzleFor, openSettings, printerName, printers, saveFile } from './flow';
 import { fileNameFromPath, modelIdFromPath, modelNameFromTitle } from './names';
 import { loadSettings, saveSettings } from './storage';
 import { initLanguage, t } from './i18n';
@@ -72,14 +72,13 @@ shadow.addEventListener('click', (event) => {
 });
 
 const printerSelect = shadow.querySelector<HTMLSelectElement>('.printer')!;
-printerSelect.replaceChildren(...printers.map((p) => Object.assign(document.createElement('option'), { value: p.id })));
+printerSelect.replaceChildren(...printers.map((p) => Object.assign(document.createElement('option'), { value: p.id, textContent: p.name })));
 
 // The button names the printer chosen in the settings.
-let selectedPrinter = printers[0]!.id;
+let selectedPrinter = fallbackPrinter.id;
 
 function applyLanguage() {
   fab.textContent = t('button.convert', { printer: printerName(selectedPrinter) });
-  printers.forEach((p, i) => (printerSelect.options[i]!.textContent = printerLabel(p)));
   printerSelect.title = t('button.printer');
   printerSelect.setAttribute('aria-label', t('button.printer'));
   closeButton.title = t('panel.close');
@@ -92,7 +91,7 @@ void initLanguage(applyLanguage).then(applyLanguage);
 
 async function syncPrinter() {
   const { printer } = await loadSettings();
-  selectedPrinter = printers.some((p) => p.id === printer) ? printer : printers[0]!.id;
+  selectedPrinter = printers.some((p) => p.id === printer) ? printer : fallbackPrinter.id;
   printerSelect.value = selectedPrinter;
   applyLanguage();
 }
@@ -114,7 +113,7 @@ printerSelect.addEventListener('change', async () => {
     const { nozzle } = await loadSettings();
     await saveSettings({ printer: printerSelect.value, nozzle: nozzleFor(printerSelect.value, nozzle) });
   } catch (error) {
-    console.info('[MakerWorld Converter]', error);
+    console.info('[Amby MakerWorld Converter]', error);
     printerSelect.value = selectedPrinter;
     status(t('error.printerNotSaved'));
   }
@@ -236,7 +235,7 @@ async function run() {
   printerSelect.disabled = true;
   // Where a slow conversion spends its time; waiting for the user's choices counts too.
   const started = performance.now();
-  const logStage = (stage: string) => console.info('[MakerWorld Converter]', stage, `${Math.round(performance.now() - started)} ms`);
+  const logStage = (stage: string) => console.info('[Amby MakerWorld Converter]', stage, `${Math.round(performance.now() - started)} ms`);
   try {
     status(t('status.asking'));
     const capture = waitForCapture();
@@ -269,7 +268,7 @@ async function run() {
     show(reportHtml(result) + `<button class="settings-link" data-open-settings>${escapeHtml(t('report.changeSettings'))}</button>`);
   } catch (error) {
     // The panel tells the user; console.error would also flag the extension as broken in chrome://extensions.
-    console.info('[MakerWorld Converter]', error);
+    console.info('[Amby MakerWorld Converter]', error);
     show(errorHtml(error));
   } finally {
     toPage({ type: 'disarm' });
