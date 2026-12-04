@@ -12,16 +12,20 @@ Everything runs in your browser. No file is uploaded anywhere.
 
 ## Supported printers
 
-| Printer | Bed (mm) | Nozzles |
-|---|---|---|
-| Snapmaker U1 | 270 x 270 x 270 | 0.2 / 0.4 / 0.6 / 0.8 |
-| SPARKX i7 | 260 x 260 x 255 | 0.2 / 0.4 / 0.6 / 0.8 |
-| SPARKX i8 | 260 x 260 x 255 | 0.4 |
-| K2 | 260 x 260 x 260 | 0.2 / 0.4 / 0.6 / 0.8 |
-| K2 Pro | 300 x 300 x 300 | 0.2 / 0.4 / 0.6 / 0.8 |
-| K2 Plus | 350 x 350 x 350 | 0.2 / 0.4 / 0.6 / 0.8 |
-| K2 SE | 220 x 215 x 245 | 0.4 |
-| K3 | 260 x 260 x 260 | 0.4 |
+| Printer | Bed (mm) | Nozzles | Tested |
+|---|---|---|---|
+| Snapmaker U1 | 270 x 270 x 270 | 0.2 / 0.4 / 0.6 / 0.8 | ✅ Printed |
+| SPARKX i7 | 260 x 260 x 255 | 0.2 / 0.4 / 0.6 / 0.8 | ✅ Printed |
+| SPARKX i8 | 260 x 260 x 255 | 0.4 | ⏳ Needs a tester |
+| K2 | 260 x 260 x 260 | 0.2 / 0.4 / 0.6 / 0.8 | ⏳ Needs a tester |
+| K2 Pro | 300 x 300 x 300 | 0.2 / 0.4 / 0.6 / 0.8 | ⏳ Needs a tester |
+| K2 Plus | 350 x 350 x 350 | 0.2 / 0.4 / 0.6 / 0.8 | ⏳ Needs a tester |
+| K2 SE | 220 x 215 x 245 | 0.4 | ⏳ Needs a tester |
+| K3 | 260 x 260 x 260 | 0.4 | ⏳ Needs a tester |
+
+**Printed** means a converted file was opened in its slicer and printed on that printer. **Needs a tester** means the printer passes the automated tests, but no converted file has been printed on it yet. If you own one, please try it and tell us how it went in an [issue](https://github.com/ohthanasak/makerworld-converter/issues/new/choose).
+
+ทดสอบจริงแล้วกับ Snapmaker U1 และ SPARKX i7 เครื่องอื่นรอคนช่วยทดสอบ ถ้ามีเครื่องเหล่านี้ ช่วยลองแล้วเล่าผลใน [Issue](https://github.com/ohthanasak/makerworld-converter/issues/new/choose) ได้เลย
 
 The Creality data comes from the system presets of Creality Print 7.3.3. The Snapmaker U1 uses the same converter, with the presets of Snapmaker Orca 2.4.2. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
 
