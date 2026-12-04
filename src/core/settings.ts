@@ -236,8 +236,10 @@ export function buildSettings(
   out.print_compatible_printers = [machineName];
   out.curr_bed_type = target.bedType ?? printer.defaultBedType;
 
+  // A template may be saved with one filament or several; a list as long as its filaments is per filament.
+  const templateFilaments = [template.filament_settings_id ?? []].flat().length || 1;
   const isPerFilament = (key: string) =>
-    Array.isArray(template[key]) && (filamentKeys.has(key) || (key.startsWith('filament_') && template[key]!.length === 1));
+    Array.isArray(template[key]) && (filamentKeys.has(key) || (key.startsWith('filament_') && template[key]!.length === templateFilaments));
 
   // --- process: start from the printer's preset, then re-apply what the creator changed ---
   const applied: AppliedSetting[] = [];
@@ -312,6 +314,7 @@ export function buildSettings(
   out.filament_settings_id = plan.target.map((t) => t.preset);
   out.filament_ids = filamentPresets.map((p) => first(p.filament_id));
   out.filament_colour = colours;
+  if ('filament_multi_colors' in template) out.filament_multi_colors = colours;
   // Creality Print writes these; Snapmaker Orca does not, and it assigns toolheads itself.
   if ('filament_self_index' in template) out.filament_self_index = plan.target.map((t) => String(t.slot));
   if ('filament_map' in template) out.filament_map = plan.target.map(() => '1');

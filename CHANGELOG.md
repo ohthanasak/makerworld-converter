@@ -2,6 +2,13 @@
 
 The version lives in `package.json`; `npm run build` writes it into the extension's manifest. While the version starts with 0, the middle number goes up for new features or printers and the last number for fixes only.
 
+## 0.3.1 (in progress, not released)
+
+- **Snapmaker U1 presets from Snapmaker Orca 2.4.2** (profiles 02.03.09.00): filaments use the presets made for the chosen nozzle, such as "Generic PLA @U1 0.4 nozzle", and the machine G-code and process values are the new ones.
+- **Creality presets from Creality Print 7.3.3** (profiles V3.19.0), with a template saved by 7.3.3. Among the changes: some filaments' plate temperatures, the K3's retraction and speeds, and settings 7.3.3 added.
+- **Fix:** with a template saved with several filaments, U1 projects with fewer colours than toolheads were no longer padded to four, which brings back Snapmaker Orca's "Customized Preset" dialog.
+- **Fix:** the copy of the filament colours that Snapmaker Orca 2.4.2 keeps (`filament_multi_colors`) now holds the project's colours instead of the template's.
+
 ## 0.3.0 (5 December 2026)
 
 - **Snapmaker U1 conversions use this project's own converter**, the one Creality printers use, with the presets of the installed Snapmaker Orca. Projects keep only the creator's changes, so Snapmaker Orca opens them without the "Customized Preset" warning. Projects already made for the U1 are still saved unchanged.

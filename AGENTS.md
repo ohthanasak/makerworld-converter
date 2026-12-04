@@ -37,7 +37,7 @@ Run all three before saying a change is done.
 ## Testing
 
 - Tests that use real MakerWorld downloads read `3mf-files/` and are skipped when it is missing. The rest build a synthetic project in `test/convert.test.ts`.
-- Files in `3mf-files/makerworld-to-i7/` are what Creality Print itself produces from the same sources; the i7 output is expected to match them except for three listed keys.
+- Files in `3mf-files/makerworld-to-i7/` are what Creality Print itself produces from the same sources; the i7 output is expected to match them except for four listed keys. They were made with Creality Print 7.3.3; open the originals in the version the presets come from when updating them.
 - The extension cannot be loaded into the automated browser. To check the settings page, serve `dist/chrome` with a small stub for `chrome.storage` and `chrome.runtime`; the button on MakerWorld can only be checked by the owner, who is signed in.
 - U1 output can be checked in the real slicer without its window: `snapmaker-orca.exe --datadir <empty dir> --allow-newer-file --slice 0 --outputdir <dir> file.3mf` writes one G-code per plate. Slice the original too, as a control. The installed CLI crashes when given an STL without a project. The CLI uses the file's values as they are, while the window replaces whatever `different_settings_to_system` does not list with the system preset's, so a CLI result says nothing about those in the window.
 - After a build the owner must press Reload on `chrome://extensions` and refresh the MakerWorld tab. Say so when handing a change over.

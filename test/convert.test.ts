@@ -425,9 +425,10 @@ describe('nozzle selection', () => {
 // --- real MakerWorld downloads, compared with what Creality Print 7.3 makes of them ---
 
 describe.skipIf(!existsSync(join(samples, 'makerworld')))('MakerWorld samples', () => {
-  // Deliberate differences from Creality Print's own import: it moves the prime tower,
-  // and it writes this one percentage with a "%" the preset file does not have.
-  const EXPECTED_DIFFERENCES = ['wipe_tower_x', 'wipe_tower_y', 'filament_retract_before_wipe'];
+  // Deliberate differences from Creality Print's own import: it moves the prime tower, it writes
+  // this one percentage with a "%" the preset file does not have, and since 7.3.3 it rounds the
+  // i7's extruder step (0.001315625 in the preset) to six digits when it saves.
+  const EXPECTED_DIFFERENCES = ['wipe_tower_x', 'wipe_tower_y', 'filament_retract_before_wipe', 'e_step_dist'];
 
   it.each(['Display+Stand+Backing+V1', 'HexShelf'])('%s matches the settings Creality Print produces', (name) => {
     const ours = settingsOf(convert(sample(`makerworld/${name}.3mf`), { filamentFamily: 'hyper' }).data);
@@ -590,6 +591,8 @@ describe.skipIf(!existsSync(join(__dirname, '..', 'src', 'assets', 'printers', '
     expect(names[2]).toBe(names[1]);
     expect(names[3]).toBe(names[1]);
     expect(settings.filament_colour).toHaveLength(4);
+    // Snapmaker Orca 2.4.2 keeps a copy of the colours; the template's own would show instead.
+    expect(settings.filament_multi_colors).toEqual(settings.filament_colour);
     expect(settings.filament_diameter).toHaveLength(4);
     expect(settings.nozzle_temperature).toHaveLength(4);
     expect(settings.flush_volumes_matrix).toHaveLength(16);

@@ -1,6 +1,6 @@
 # Handoff
 
-MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 5 ธันวาคม 2026 (เวอร์ชัน 0.3.0 ปล่อยเมื่อ 5 ธันวาคม 2026 ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
+MakerWorld Converter (เดิมชื่อ MakerWorld to Creality): สถานะของโปรเจกต์ ณ วันที่ 5 ธันวาคม 2026 (เวอร์ชัน 0.3.1 ระหว่างทำ ดู `CHANGELOG.md`) สำหรับคนที่มารับงานต่อ ไม่ว่าจะเป็นเจ้าของโปรเจกต์เองหรือผู้ช่วย AI ในรอบถัดไป
 
 ## โปรเจกต์นี้คืออะไร
 
@@ -20,9 +20,10 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 - U1 พิมพ์จริงแล้ว 1 งาน: angry santa หลายสี plate เดียว 4 ชิ้น ใช้ 5 filament (2 เส้นสีเดียวกัน `#E2DEDB`) เจ้าของแปลงจากปุ่มบนหน้า MakerWorld แล้วแก้ใน Snapmaker Orca 2.4.1 ก่อนพิมพ์ (เปลี่ยน filament เป็น `Snapmaker PLA SnapSpeed @U1`/`Snapmaker PLA Matte @U1` และเปิด support) ผลพิมพ์ดี (11 พฤศจิกายน 2026) ไฟล์ที่พิมพ์อยู่ที่ `D:\3D Print\Snapmaker\angry santa-U1.3mf` ไม่มีต้นฉบับจาก MakerWorld ในเครื่อง ต้นฉบับใช้เกิน 4 สี เจ้าของจึงเปลี่ยนสีหัวเข็มขัดเป็นสีขาวเองให้เหลือ 4 สี (เส้นที่ 4 จึงเป็น `#E2DEDB` ซ้ำกับเส้นที่ 3) คำเตือน "plate เดียวใช้เกิน 4 สี" (`tooManyOnPlate`) จึงถูกต้อง แต่เส้นทาง U1 ยังไม่มีตัวเลือกรวมสีที่ใกล้กันแบบเครื่อง Creality ผู้ใช้ต้องรวมสีเองใน Snapmaker Orca
 - U1 กับ converter ของเราเอง (`src/core`, รุ่น 0.3.0): เจ้าของแปลง bladeholder-hex จากปุ่มบนหน้า MakerWorld เปิดใน Snapmaker Orca 2.4.1 เปลี่ยน filament ของหัวที่ 1 เป็น `Generic PETG` และเปิด support แล้วพิมพ์บน U1 ได้ดี (13 พฤศจิกายน 2026) ไฟล์ที่ได้จากปุ่มเป็นของ core จริง (header `X-SM-Client-Type`, 4 หัวเป็น `Generic PLA`, `different_settings_to_system` ว่าง) ไฟล์ทั้งสองอยู่ใน `D:\3D Print\Snapmaker\test\` ไฟล์ที่ save จากหน้าต่างมีแค่ `enable_support` ในรายการที่ต่างจาก preset
 - U1 ไฟล์หลายสีจาก converter ของเรา และไฟล์ที่ทำในโหมด Creator ในหน้าต่าง Snapmaker Orca: เจ้าของแจ้งว่าทดสอบเรียบร้อย (5 ธันวาคม 2026) ไม่ได้บันทึกว่าใช้ไฟล์ไหน
+- 0.3.1 กับ preset ของ Snapmaker Orca 2.4.2 และ Creality Print 7.3.3: เจ้าของแปลงจากปุ่มบนหน้า MakerWorld แล้วเปิดในทั้งสองโปรแกรม ผ่าน (5 ธันวาคม 2026)
 - การแปลค่าที่ Bambu เขียนต่างจาก slicer อื่น (`VALUE_TRANSLATIONS`) และแผงผลลัพธ์ที่ปิดเองเมื่อไปหน้า model อื่น: เจ้าของลองบนหน้าจริงแล้วผ่าน (5 ธันวาคม 2026)
 - ปุ่มบนหน้า MakerWorld: ปุ่มแปลงอยู่ใต้แถบ Download ของหน้า Pikachu (model 3078515) ไม่หายไปเมื่อ comment โหลดเสร็จ และรายการเลือกรุ่นข้างปุ่มเฟืองใช้ได้ เจ้าของยืนยันบนหน้าจริงที่ login แล้ว (13 พฤศจิกายน 2026)
-- ชุดทดสอบ 199 รายการผ่าน รวมการเทียบกับไฟล์ที่ Creality Print แปลงเอง: ค่าตั้ง 660 key ตรงกันหมด ยกเว้น 3 key ที่ตั้งใจให้ต่าง
+- ชุดทดสอบ 199 รายการผ่าน รวมการเทียบกับไฟล์ที่ Creality Print แปลงเอง: ค่าตั้งตรงกันหมด ยกเว้น 4 key ที่ตั้งใจให้ต่าง
 - เจ้าของทดลองพิมพ์ไฟล์ที่แปลงแล้วกับ SPARKX i7 หลายไฟล์แล้ว (พฤศจิกายน 2026) ยังไม่ได้บันทึกว่าไฟล์ไหนและผลเป็นอย่างไร เจ้าของจะพิมพ์ทดสอบอีกครั้งเมื่อแอปเป็นรุ่นสุดท้าย
 
 **ยังไม่ได้พิสูจน์**
@@ -38,7 +39,8 @@ Chrome extension ที่แปลง print profile จาก MakerWorld (ไ�
 ## เรื่องที่ยังค้าง
 
 **Snapmaker U1**
-- preset ของ U1 อยู่ใน `src/assets/printers/snapmaker-u1.json` สร้างโดย `npm run presets` จาก Snapmaker Orca ที่ติดตั้ง หลังอัปเดต Snapmaker Orca ให้รันใหม่
+- preset ของ U1 อยู่ใน `src/assets/printers/snapmaker-u1.json` สร้างโดย `npm run presets` จาก Snapmaker Orca ที่ติดตั้ง ตอนนี้เป็นของ 2.4.2 (profile 02.03.09.00) แม่แบบคือ `3mf-files/snapmaker/U1-template-2.4.2.3mf.3mf` ซึ่งเจ้าของสร้างเป็น project ใหม่ (5 ธันวาคม 2026) แม่แบบต้องเป็น project ใหม่จริง ถ้าเปิดมาจากไฟล์ของเครื่องอื่น ค่าที่ preset ของ U1 ไม่ได้ตั้ง เช่นตำแหน่ง prime tower จะติดมาจากเครื่องนั้น หลังอัปเดต Snapmaker Orca ให้ทำแม่แบบใหม่แล้วรันอีกครั้ง
+- preset ของ Creality สร้างจาก Creality Print 7.3.3.6461 (profile V3.19.0) แม่แบบคือ `3mf-files/crealityprint/Cube.3mf` (5 ธันวาคม 2026) ไฟล์เฉลยของ HexShelf และ Display Stand ใน `3mf-files/makerworld-to-i7/` แปลงใหม่ด้วย 7.3.3 จากต้นฉบับที่ดาวน์โหลดใหม่ (5 ธันวาคม 2026) เฉลยของ 7.3.0 เก็บไว้เป็น `*-CP7.3.0.3mf` ผลตรงกันทุกค่า ยกเว้น 4 ค่าที่ตั้งใจให้ต่าง
 - `different_settings_to_system`: หน้าต่าง Snapmaker Orca แทนค่าที่ไม่อยู่ในรายการนี้ด้วยค่าของ preset ระบบ แต่ CLI ใช้ค่าในไฟล์ตรง ๆ ผล CLI จึงพิสูจน์ค่าในหน้าต่างไม่ได้
 - ค่า enum ที่ Bambu เขียนต่างออกไปแปลผ่าน `VALUE_TRANSLATIONS` ใน `src/core/settings.ts` เทียบจากซอร์สของ Snapmaker Orca 2.4.1 และ Creality Print 7.3.2 ถ้า slicer รุ่นใหม่เพิ่มหรือเปลี่ยนค่า ต้องเทียบใหม่
 

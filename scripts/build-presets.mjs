@@ -31,7 +31,8 @@ const SLICERS = [
   {
     id: 'creality',
     profilesDir: process.argv[2] ?? 'C:/Program Files/Creality/Creality Print 7.3/resources/profiles/Creality',
-    template3mf: process.argv[3] ?? join(root, '3mf-files/crealitycloud/organizer#3 sparkx-i7.3mf'),
+    // A new project saved by Creality Print 7.3.3 for a SPARKX i7 with a 0.4 mm nozzle, one Generic PLA and a cube.
+    template3mf: process.argv[3] ?? join(root, '3mf-files/crealityprint/Cube.3mf'),
     printers: [
       { id: 'sparkx-i7', name: 'SPARKX i7', model: 'SPARKX i7', suffix: 'i7', slots: 4 },
       { id: 'sparkx-i8', name: 'SPARKX i8', model: 'SPARKX i8', suffix: 'i8', slots: 4 },
@@ -46,8 +47,10 @@ const SLICERS = [
     id: 'snapmaker',
     displayName: 'Snapmaker Orca',
     profilesDir: 'C:/Program Files/Snapmaker_Orca/resources/profiles/Snapmaker',
-    // Saved by Snapmaker Orca 2.4.1 for a U1 with a 0.4 mm nozzle and one filament.
-    template3mf: join(root, '3mf-files/snapmaker/Snapmaker_U1_Auxiliary_Fan_Deflector_35_deg_-_Final_1.0.3mf'),
+    // A new project saved by Snapmaker Orca 2.4.2 for a U1 with a 0.4 mm nozzle, four Generic PLA @U1
+    // filaments and a cube, nothing else changed. A project opened from another printer's file would
+    // carry that printer's values for whatever the U1 presets leave unset, such as the prime tower position.
+    template3mf: join(root, '3mf-files/snapmaker/U1-template-2.4.2.3mf.3mf'),
     // Its preset files escape line breaks in G-code; a saved project holds the real characters.
     unescapeGcode: true,
     embedSlicer: true,
