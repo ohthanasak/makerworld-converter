@@ -1,12 +1,12 @@
 ![Amby MakerWorld Converter](src/extension/assets/logo.png)
 
+**English** | [ภาษาไทย](README.th.md)
+
 # Amby MakerWorld Converter
 
 A browser extension that converts MakerWorld print profiles into Creality Print and Snapmaker Orca projects, right on the MakerWorld page. The converted file opens in the slicer as a native project for your printer, with the creator's settings carried over.
 
-ส่วนขยายเบราว์เซอร์ที่แปลง print profile จาก MakerWorld เป็น project ของ Creality Print และ Snapmaker Orca ได้จากหน้า MakerWorld โดยตรง รองรับภาษาไทยและอังกฤษ
-
-Everything runs in your browser. No file is uploaded anywhere.
+Everything runs in your browser. No file is uploaded anywhere. The extension is in English and Thai.
 
 > **Status: early.** Converted files have been opened in Creality Print 7.3 and test-printed on a SPARKX i7, and opened in Snapmaker Orca 2.4 and printed on a Snapmaker U1. The other printers pass the automated tests only. See [Known limits](#known-limits).
 
@@ -25,8 +25,6 @@ Everything runs in your browser. No file is uploaded anywhere.
 
 **Printed** means a converted file was opened in its slicer and printed on that printer. **Needs a tester** means the printer passes the automated tests, but no converted file has been printed on it yet. If you own one, please try it and tell us how it went in an [issue](https://github.com/ohthanasak/makerworld-converter/issues/new/choose).
 
-ทดสอบจริงแล้วกับ Snapmaker U1 และ SPARKX i7 เครื่องอื่นรอคนช่วยทดสอบ ถ้ามีเครื่องเหล่านี้ ช่วยลองแล้วเล่าผลใน [Issue](https://github.com/ohthanasak/makerworld-converter/issues/new/choose) ได้เลย
-
 The Creality data comes from the system presets of Creality Print 7.3.3. The Snapmaker U1 uses the same converter, with the presets of Snapmaker Orca 2.4.2. A project already made for the U1 is saved as it is. The settings for slots, build plate, filament family and extra filaments apply to Creality printers only.
 
 ## How to use it
@@ -34,7 +32,7 @@ The Creality data comes from the system presets of Creality Print 7.3.3. The Sna
 1. Open the extension's settings (it opens by itself after installing) and choose your printer, nozzle and build plate.
 2. Open a model on MakerWorld and pick a print profile.
 3. Press **Convert for &lt;your printer&gt;** under MakerWorld's own **Download 3MF** button. If asked, click **Download 3MF**; the file is converted instead of saved. The list next to the button switches to another printer without opening the settings.
-4. Open the downloaded `…-<printer>.3mf` in Creality Print and check it before printing.
+4. Open the downloaded `…-<printer>.3mf` in Creality Print or Snapmaker Orca and check it before printing.
 
 You need to be signed in to MakerWorld, as for any download there. A 3MF you already have can be converted on the settings page by dropping it in.
 
@@ -70,7 +68,7 @@ After pulling changes, run `npm run build` again and press **Reload** on the ext
 | `npm run typecheck` | Type-checks core, extension and tests |
 | `npm run build` | Bundles the extension into `dist/chrome` |
 | `npm run convert -- [--printer k2-plus] file.3mf` | Converts files from the command line into `out/` |
-| `npm run presets` | Regenerates `src/assets/` from a local Creality Print install |
+| `npm run presets` | Regenerates `src/assets/` from local Creality Print and Snapmaker Orca installs |
 | `npm run icons` | Regenerates icons and logo from `design/` |
 
 Layout:
@@ -104,8 +102,6 @@ Some tests use real MakerWorld downloads from a local `3mf-files/` folder. That 
 ## Bugs and ideas
 
 Found a bug or want a feature? [Open an issue](https://github.com/ohthanasak/makerworld-converter/issues/new/choose); there is a form for each. English or Thai is fine. Please link the MakerWorld model rather than attaching its 3MF, which belongs to its creator. The settings page and the error panel link there too.
-
-เจอปัญหาหรืออยากได้ฟีเจอร์ เปิด [Issue](https://github.com/ohthanasak/makerworld-converter/issues/new/choose) ได้เลย เขียนภาษาไทยหรืออังกฤษก็ได้
 
 ## Developer
 

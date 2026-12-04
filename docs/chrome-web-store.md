@@ -106,7 +106,7 @@ Screenshots must come from a signed-in MakerWorld page and must not show other p
 | `downloads` | Saves the converted 3MF project to the user's computer when they press the convert button or convert a file on the settings page. |
 | `storage` | Remembers the user's printer, nozzle, build plate, filament and language choices. Nothing else is stored. |
 | Host access to `makerworld.com` and `makerworld.com.cn` | Shows the convert button on MakerWorld model pages and takes a copy of the 3MF file that MakerWorld downloads when the user presses it. The extension runs on no other site. |
-| Content script in the page's main world (`injected.js`) | MakerWorld fetches the 3MF from within its own page script. Only a script in the page's world can see that response, so this small script copies it and hands it to the extension. It is active only while a conversion the user started is waiting for its file. |
+| Content script in the page's main world (`injected.js`) | MakerWorld fetches the 3MF from within its own page script. Only a script in the page's world can see that response, so this small script copies it and hands it to the extension. It copies a response only while a conversion the user started is waiting for its file; every other request passes through untouched, and nothing is sent anywhere. |
 | Remote code | None. All code is in the package; no script is loaded from the internet. |
 
 **Data usage:** tick none of the data types. Certify that the extension does not sell data, does not use or transfer it for purposes unrelated to its single purpose, and does not use it for creditworthiness or lending.
